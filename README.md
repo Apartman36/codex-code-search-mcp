@@ -1,5 +1,7 @@
 # codex-code-search-mcp
 
+[![CI](https://github.com/Apartman36/codex-code-search-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Apartman36/codex-code-search-mcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Apartman36/codex-code-search-mcp)](https://github.com/Apartman36/codex-code-search-mcp/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Local-first hybrid codebase discovery for Codex, delivered as a standalone MCP
 server over stdio and a Windows-friendly CLI.
 
