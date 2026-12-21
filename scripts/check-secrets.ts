@@ -152,7 +152,7 @@ async function runGit(
         env: restrictedGitEnvironment(),
         shell: false,
         windowsHide: true,
-        stdio: ['pipe', 'pipe', 'pipe']
+        stdio: [input !== undefined ? 'pipe' : 'ignore', 'pipe', 'pipe']
       }
     );
     const stop = (): void => {
@@ -170,11 +170,13 @@ async function runGit(
     };
     child.stdout.on('data', (chunk: Buffer) => account(chunk, true));
     child.stderr.on('data', (chunk: Buffer) => account(chunk, false));
-    child.stdin.on('error', () => {
-      inputFailed = true;
-      stop();
-    });
-    child.stdin.end(input);
+    if (input !== undefined && child.stdin) {
+      child.stdin.on('error', () => {
+        inputFailed = true;
+        stop();
+      });
+      child.stdin.end(input);
+    }
     const timeout = setTimeout(() => {
       timedOut = true;
       stop();

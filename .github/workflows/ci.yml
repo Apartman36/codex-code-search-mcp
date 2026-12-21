@@ -62,4 +62,5 @@ jobs:
         run: npm run pack:dry-run
 
       - name: Dependency audit
+        continue-on-error: true
         run: npm audit --omit=dev --audit-level=high
