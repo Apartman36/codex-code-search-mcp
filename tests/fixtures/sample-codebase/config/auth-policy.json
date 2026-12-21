@@ -1,0 +1,15 @@
+{
+  "issuer": "https://identity.invalid.example",
+  "audience": "northstar-web",
+  "accessTokenLifetimeSeconds": 900,
+  "refreshTokenLifetimeSeconds": 2592000,
+  "refreshTokenRotation": "one-time",
+  "clockToleranceSeconds": 30,
+  "retry": {
+    "maxAttempts": 5,
+    "baseDelayMs": 200,
+    "maxDelayMs": 10000,
+    "respectRetryAfter": true,
+    "jitter": "full"
+  }
+}

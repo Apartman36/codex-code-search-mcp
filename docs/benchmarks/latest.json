@@ -1,0 +1,1830 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-08-21T13:42:01.625Z",
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "cpu": "13th Gen Intel(R) Core(TM) i3-1315U",
+    "logicalProcessors": 8,
+    "node": "v22.23.2"
+  },
+  "corpus": {
+    "fixture": "tests/fixtures/sample-codebase",
+    "queryDatasetSha256": "25cd5b21fd58ae331ee16cb1587c33f21d1487dd0f984d0d7ac2544c7dfd8df2",
+    "files": 21,
+    "chunks": 129,
+    "evaluatedQueries": 14,
+    "excludedGitHistoryQueries": 1,
+    "indexingMs": 4275.769499999999
+  },
+  "embedding": {
+    "fingerprintId": "d3072291aba13c744faf0229e171f446f5d313341919439437d25775a508d929",
+    "fingerprint": {
+      "provider": "local",
+      "model": "Xenova/all-MiniLM-L6-v2",
+      "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+      "dimension": 384,
+      "dtype": "q8-float32-output",
+      "normalized": true,
+      "queryPrefix": "",
+      "documentPrefix": "",
+      "chunkerSchemaVersion": 1
+    }
+  },
+  "procedure": {
+    "command": "npm run benchmark",
+    "repetitionsPerQuery": 1,
+    "warmupQueries": 0,
+    "watcherEnabled": false,
+    "dataDirectory": "fresh temporary directory removed after the run"
+  },
+  "metrics": {
+    "symbolOnly": {
+      "recallAt5": 0.11904761904761904,
+      "recallAt10": 0.11904761904761904,
+      "mrr": 0.14285714285714285,
+      "nDcgAt10": 0.13905483400905003,
+      "p50LatencyMs": 8.146699999999328,
+      "p95LatencyMs": 67.3677000000007
+    },
+    "bm25Only": {
+      "recallAt5": 0.5595238095238095,
+      "recallAt10": 0.6785714285714286,
+      "mrr": 0.5399659863945578,
+      "nDcgAt10": 0.5272237830741757,
+      "p50LatencyMs": 14.83640000000014,
+      "p95LatencyMs": 69.05379999999968
+    },
+    "vectorOnly": {
+      "recallAt5": 0.4107142857142857,
+      "recallAt10": 0.5416666666666667,
+      "mrr": 0.47619047619047616,
+      "nDcgAt10": 0.4247694641138776,
+      "p50LatencyMs": 17.591599999999744,
+      "p95LatencyMs": 124.28839999999946
+    },
+    "hybridRrf": {
+      "recallAt5": 0.5654761904761905,
+      "recallAt10": 0.6845238095238095,
+      "mrr": 0.6500850340136053,
+      "nDcgAt10": 0.5494317666488973,
+      "p50LatencyMs": 100.55769999999939,
+      "p95LatencyMs": 156.20110000000022
+    }
+  },
+  "reranker": {
+    "measured": false,
+    "reason": "OpenRouter synthetic preflight returned HTTP 403; auto mode remains disabled and no scores are fabricated."
+  },
+  "notes": [
+    "MiniLM is English-centric; Russian metrics are reported without claiming multilingual quality.",
+    "Latency includes query embedding for vector and hybrid modes but excludes one-time index construction.",
+    "Git-history retrieval is verified separately with programmatically created repositories."
+  ],
+  "perQuery": {
+    "en-refresh-token-validation": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "isAccessTokenClaims"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "audienceIsValid"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "isRetryableStatus"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "constructor"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenValidationError"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "current"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenRecord"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenDependencies"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenLifetimeSeconds"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenStore"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "isAccessTokenClaims"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenLifetimeSeconds"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "extractBearerToken"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenRotation"
+        }
+      ]
+    },
+    "ru-refresh-token-validation": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenStore"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenValidationError"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenDependencies"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenRecord"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "tokenDigest"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenRotation"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenLifetimeSeconds"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenDependencies"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenRecord"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "replacement"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "now"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "now"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "current"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "constructor"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenStore"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "tokenDigest"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenValidationError"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenStore"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenDependencies"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenLifetimeSeconds"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "refreshTokenRotation"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenUse"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        }
+      ]
+    },
+    "en-both-token-kinds": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "StoredTokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "claims"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenStorage"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenRecord"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "constructor"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "current"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "record"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenValidationError"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenUse"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenDependencies"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "accessToken"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "StoredTokens"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenStorage"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        }
+      ]
+    },
+    "en-session-restoration": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "saveUserPreferences"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": ".code-search-ignore",
+          "symbol": ""
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "constructor"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Northstar sample application"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "constructor"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "SessionRestorationDependencies"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "sessionFromClaims"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "claims"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "record"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "saveUserPreferences"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "sessionFromClaims"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Northstar sample application"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "constructor"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        }
+      ]
+    },
+    "ru-session-restoration": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "send"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAt"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "ReportTransport"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "seconds"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "controller"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "tokenDigest"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "[state, setState]"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "response"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "send"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAt"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "seconds"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "controller"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "tokenDigest"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "[state, setState]"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "CacheWarmer"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "replacement"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "AuthSession"
+        }
+      ]
+    },
+    "symbol-refresh-access-token": {
+      "symbolOnly": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        }
+      ],
+      "bm25Only": [
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "tests/auth/refresh-token.test.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "rotateRefreshToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "constructor"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenDependencies"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenStore"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenRecord"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenValidationError"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "replacement"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "tests/auth/refresh-token.test.ts",
+          "symbol": "tokens"
+        }
+      ]
+    },
+    "en-exponential-retry": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "backoff_seconds"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "exponentialCap"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "jitteredBackoff"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "retry"
+        },
+        {
+          "path": "src/client/api-client.ts",
+          "symbol": "getJson"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "backoff_seconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "jitteredBackoff"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "exponentialCap"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "BASE_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "RetryOptions"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "backoff_seconds"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "retry"
+        },
+        {
+          "path": "src/client/api-client.ts",
+          "symbol": "getJson"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "CacheWarmer"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken"
+        }
+      ]
+    },
+    "en-rate-limit-retry-after": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": ".code-search-ignore",
+          "symbol": ""
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "RetryOptions"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "retry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "maxAttempts"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "attempt"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAt"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "retry"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Northstar sample application"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        }
+      ]
+    },
+    "ru-rate-limit": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "retry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "BASE_RETRY_DELAY_MS"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAt"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "BASE_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "response"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "RetryOptions"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "jitteredBackoff"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "lastError"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "seconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "isRetryableStatus"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "retry"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "CacheWarmer"
+        },
+        {
+          "path": "src/client/api-client.ts",
+          "symbol": "ApiClientOptions"
+        }
+      ]
+    },
+    "en-auth-middleware": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "extractBearerToken"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "match"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/client/api-client.ts",
+          "symbol": "ApiClientOptions"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "Next"
+        },
+        {
+          "path": "src/client/api-client.ts",
+          "symbol": "constructor"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "token"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "RequestLike"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "Next"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "ResponseLike"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "match"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "untrustedClaims"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "extractBearerToken"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "extractBearerToken"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "Next"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "StoredTokens"
+        },
+        {
+          "path": "src/client/api-client.ts",
+          "symbol": "ApiClientOptions"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "untrustedClaims"
+        }
+      ]
+    },
+    "ru-access-token-validation": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "AccessTokenValidationOptions"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "AccessTokenValidationError"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "accessTokenLifetimeSeconds"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "untrustedClaims"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "tolerance"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenUse"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "constructor"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenUse"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "untrustedClaims"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "AccessTokenValidationError"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "StorageUploadSession"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "AccessTokenClaims"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "RefreshTokenRecord"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "StoredTokens"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "claims"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "now"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "AccessTokenValidationError"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "AccessTokenValidationOptions"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "TokenUse"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "config/auth-policy.json",
+          "symbol": "accessTokenLifetimeSeconds"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "accessToken"
+        },
+        {
+          "path": "src/auth/types.ts",
+          "symbol": "AccessTokenClaims"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "tokenDigest"
+        }
+      ]
+    },
+    "en-react-session-bootstrap": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Authentication and token rotation"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Northstar sample application"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "claims"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "claims"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "SessionRestorationDependencies"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "tokenDigest"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Northstar sample application"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds"
+        }
+      ]
+    },
+    "en-preferences-distractor": {
+      "symbolOnly": [],
+      "bm25Only": [
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "saveUserPreferences"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Access-token validation"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "match"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "encoded"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "value"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "saveUserPreferences"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "encoded"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "rotatedTokens"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "SessionRestorationDependencies"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrapProps"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "tokens"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "value"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "saveUserPreferences"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration"
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Authentication flow"
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession"
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap"
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken"
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "match"
+        }
+      ]
+    },
+    "symbol-max-retry-delay": {
+      "symbolOnly": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS"
+        }
+      ],
+      "bm25Only": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "BASE_RETRY_DELAY_MS"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "DeliveryPolicy"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "backoff_seconds"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "delay"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "DEFAULT_MAX_ATTEMPTS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "maxAttempts"
+        }
+      ],
+      "vectorOnly": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "BASE_RETRY_DELAY_MS"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Retry behavior"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds"
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "RetryOptions"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "retryAfter"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        },
+        {
+          "path": "src/cache/retry-cache-warmup.ts",
+          "symbol": "retryCacheWarmup"
+        }
+      ],
+      "hybridRrf": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "BASE_RETRY_DELAY_MS"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay"
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry"
+        }
+      ]
+    }
+  }
+}

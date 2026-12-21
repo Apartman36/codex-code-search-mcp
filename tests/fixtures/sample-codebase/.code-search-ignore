@@ -1,0 +1,4 @@
+# Generated artifacts are committed only so scanner tests can prove they are excluded.
+src/generated/**
+public/*.min.js
+coverage/**

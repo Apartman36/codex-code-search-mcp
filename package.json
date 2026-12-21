@@ -1,0 +1,105 @@
+{
+  "name": "codex-code-search-mcp",
+  "version": "0.1.0",
+  "description": "Local-first hybrid codebase search MCP server (embedded LanceDB BM25 + vectors, WASM Tree-sitter, CPU MiniLM, RRF, Git history, zero Docker)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  },
+  "bin": {
+    "codex-code-search-mcp": "dist/cli/main.js",
+    "codex-code-search-mcp-server": "dist/server.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "vitest run tests/e2e",
+    "test:windows": "vitest run tests/windows",
+    "test:coverage": "vitest run --coverage",
+    "start": "node dist/server.js",
+    "index": "node dist/cli/main.js index",
+    "index:local": "node dist/cli/main.js index --embedding-provider local",
+    "search": "node dist/cli/main.js search",
+    "search:symbol": "node dist/cli/main.js search-symbol",
+    "status": "node dist/cli/main.js status",
+    "update": "node dist/cli/main.js update",
+    "model:download": "node --import ./scripts/node-preload.mjs --import tsx scripts/download-local-model.ts",
+    "model:verify": "node --import ./scripts/node-preload.mjs --import tsx scripts/verify-local-model.ts",
+    "smoke:local-embedding": "node --import ./scripts/node-preload.mjs --import tsx scripts/verify-local-model.ts",
+    "smoke:openrouter": "node --import ./scripts/node-preload.mjs --import tsx scripts/smoke-openrouter.ts",
+    "benchmark": "node --import ./scripts/node-preload.mjs --import tsx scripts/benchmark-search.ts",
+    "check:secrets": "node --import ./scripts/node-preload.mjs --import tsx scripts/check-secrets.ts",
+    "verify:installation": "node --import ./scripts/node-preload.mjs --import tsx scripts/verify-installation.ts",
+    "pack:dry-run": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.2.0",
+    "@lancedb/lancedb": "0.37.1",
+    "@modelcontextprotocol/core": "2.0.0",
+    "@modelcontextprotocol/server": "2.0.0",
+    "@vscode/tree-sitter-wasm": "0.3.1",
+    "apache-arrow": "18.1.0",
+    "chokidar": "5.0.0",
+    "commander": "15.0.0",
+    "dotenv": "17.4.2",
+    "ignore": "7.0.6",
+    "minimatch": "10.2.6",
+    "p-limit": "7.3.1",
+    "proper-lockfile": "4.1.2",
+    "web-tree-sitter": "0.26.12",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.0.0",
+    "@types/node": "22.20.1",
+    "@types/proper-lockfile": "4.1.4",
+    "@vitest/coverage-v8": "4.1.10",
+    "eslint": "10.8.1",
+    "tsx": "4.23.12",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.67.0",
+    "vitest": "4.1.10"
+  },
+  "overrides": {
+    "adm-zip": "0.6.0",
+    "sharp": "0.35.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "onnxruntime-node@1.19.2": true,
+    "onnxruntime-node@1.24.3": true,
+    "protobufjs@7.6.5": true,
+    "sharp@0.35.3": true
+  },
+  "homepage": "https://github.com/Apartman36/codex-code-search-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Apartman36/codex-code-search-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "code-search",
+    "lancedb",
+    "tree-sitter",
+    "hybrid-search",
+    "rag",
+    "codex",
+    "claude-code",
+    "cursor"
+  ]
+}

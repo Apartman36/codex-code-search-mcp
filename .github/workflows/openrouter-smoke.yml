@@ -1,0 +1,46 @@
+name: OpenRouter synthetic smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      OPENROUTER_EMBEDDING_MODEL: nvidia/nemotron-3-embed-1b:free
+      OPENROUTER_ALLOW_PAID_FALLBACK: "false"
+      CODE_SEARCH_REMOTE_SOURCE_TRANSMISSION: allow
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Detect smoke-test credential
+        id: credential
+        shell: bash
+        run: |
+          if [[ -n "$OPENROUTER_API_KEY" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::OPENROUTER_API_KEY is not configured; synthetic smoke skipped."
+          fi
+
+      - name: Install locked dependencies
+        if: steps.credential.outputs.available == 'true'
+        run: npm ci
+
+      - name: Run synthetic embedding smoke
+        if: steps.credential.outputs.available == 'true'
+        run: npm run smoke:openrouter

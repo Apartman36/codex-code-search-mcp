@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "codebase": "sample-codebase",
+  "fixtureRoot": "tests/fixtures/sample-codebase",
+  "relevanceScale": {
+    "3": "direct answer",
+    "2": "important supporting implementation or caller",
+    "1": "useful documentation or secondary implementation"
+  },
+  "ignoredFixturePaths": [
+    "src/generated/auth-sdk.ts",
+    "public/vendor.min.js"
+  ],
+  "queries": [
+    {
+      "id": "en-refresh-token-validation",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Where is the refresh token validated?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken",
+          "relevance": 3
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "rotateRefreshToken",
+          "relevance": 2
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Refresh-token validation",
+          "relevance": 1
+        }
+      ]
+    },
+    {
+      "id": "ru-refresh-token-validation",
+      "language": "ru",
+      "searchMode": "code",
+      "query": "Где проверяется refresh token?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken",
+          "relevance": 3
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии",
+          "relevance": 1
+        }
+      ]
+    },
+    {
+      "id": "en-both-token-kinds",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Find where access tokens and refresh tokens are validated.",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken",
+          "relevance": 3
+        },
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "validateRefreshToken",
+          "relevance": 3
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "en-session-restoration",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Find code that restores a user session.",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession",
+          "relevance": 3
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap",
+          "relevance": 2
+        },
+        {
+          "path": "docs/authentication.md",
+          "symbol": "Session restoration",
+          "relevance": 1
+        }
+      ]
+    },
+    {
+      "id": "ru-session-restoration",
+      "language": "ru",
+      "searchMode": "code",
+      "query": "Где восстанавливается сессия пользователя?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession",
+          "relevance": 3
+        },
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap",
+          "relevance": 2
+        },
+        {
+          "path": "docs/сессия.md",
+          "symbol": "Восстановление сессии",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "symbol-refresh-access-token",
+      "language": "identifier",
+      "searchMode": "symbol",
+      "query": "refreshAccessToken",
+      "includeTests": true,
+      "expectedTargets": [
+        {
+          "path": "src/auth/refresh-token.ts",
+          "symbol": "refreshAccessToken",
+          "relevance": 3
+        },
+        {
+          "path": "src/cloud/storage-token.ts",
+          "symbol": "refreshAccessToken",
+          "relevance": 2
+        },
+        {
+          "path": "tests/auth/refresh-token.test.ts",
+          "symbol": "refreshAccessToken",
+          "relevance": 1
+        }
+      ]
+    },
+    {
+      "id": "en-exponential-retry",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Find all implementations of exponential retry backoff with jitter.",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay",
+          "relevance": 3
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry",
+          "relevance": 2
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "backoff_seconds",
+          "relevance": 3
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "en-rate-limit-retry-after",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Where are HTTP rate limits and Retry-After handled?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds",
+          "relevance": 3
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry",
+          "relevance": 3
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds",
+          "relevance": 2
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "publish_with_retry",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "ru-rate-limit",
+      "language": "ru",
+      "searchMode": "code",
+      "query": "Где обрабатывается ограничение частоты запросов и заголовок Retry-After?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "parseRetryAfterMilliseconds",
+          "relevance": 3
+        },
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "requestWithRetry",
+          "relevance": 3
+        },
+        {
+          "path": "workers/report_delivery.py",
+          "symbol": "retry_after_seconds",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "history-jitter-rationale",
+      "language": "en",
+      "searchMode": "git_history",
+      "query": "Why was jitter added to retry delays?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "calculateRetryDelay",
+          "relevance": 3
+        }
+      ],
+      "expectedHistory": {
+        "subjectTerms": ["retry", "jitter"],
+        "changedPaths": ["src/client/retry-policy.ts"]
+      }
+    },
+    {
+      "id": "en-auth-middleware",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Which middleware authenticates bearer access tokens on API requests?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication",
+          "relevance": 3
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "extractBearerToken",
+          "relevance": 2
+        },
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "ru-access-token-validation",
+      "language": "ru",
+      "searchMode": "code",
+      "query": "Где проверяется access token и срок его действия?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/auth/access-token.ts",
+          "symbol": "validateAccessToken",
+          "relevance": 3
+        },
+        {
+          "path": "src/auth/auth-middleware.ts",
+          "symbol": "requireAuthentication",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "en-react-session-bootstrap",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Which React component restores authentication before rendering the app?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/ui/SessionBootstrap.tsx",
+          "symbol": "SessionBootstrap",
+          "relevance": 3
+        },
+        {
+          "path": "src/auth/session-restoration.ts",
+          "symbol": "restoreUserSession",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "en-preferences-distractor",
+      "language": "en",
+      "searchMode": "code",
+      "query": "Where are the user's theme and compact-layout preferences restored?",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "restoreUserSession",
+          "relevance": 3
+        },
+        {
+          "path": "legacy/session-preferences.js",
+          "symbol": "saveUserPreferences",
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "symbol-max-retry-delay",
+      "language": "identifier",
+      "searchMode": "symbol",
+      "query": "MAX_RETRY_DELAY_MS",
+      "includeTests": false,
+      "expectedTargets": [
+        {
+          "path": "src/client/retry-policy.ts",
+          "symbol": "MAX_RETRY_DELAY_MS",
+          "relevance": 3
+        }
+      ]
+    }
+  ]
+}
