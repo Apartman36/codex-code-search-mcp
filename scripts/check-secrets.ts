@@ -168,8 +168,8 @@ async function runGit(
       }
       if (retain) stdout.push(chunk);
     };
-    child.stdout.on('data', (chunk: Buffer) => account(chunk, true));
-    child.stderr.on('data', (chunk: Buffer) => account(chunk, false));
+    child.stdout?.on('data', (chunk: Buffer) => account(chunk, true));
+    child.stderr?.on('data', (chunk: Buffer) => account(chunk, false));
     if (input !== undefined && child.stdin) {
       child.stdin.on('error', () => {
         inputFailed = true;
