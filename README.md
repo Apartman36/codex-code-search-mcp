@@ -1,6 +1,10 @@
 # codex-code-search-mcp
 
-[![CI](https://github.com/Apartman36/codex-code-search-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Apartman36/codex-code-search-mcp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Apartman36/codex-code-search-mcp)](https://github.com/Apartman36/codex-code-search-mcp/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Glama](https://glama.ai/mcp/servers/Apartman36/codex-code-search-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Apartman36/codex-code-search-mcp)
+[![CI](https://github.com/Apartman36/codex-code-search-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Apartman36/codex-code-search-mcp/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Apartman36/codex-code-search-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/Apartman36/codex-code-search-mcp)
+[![Release](https://img.shields.io/github/v/release/Apartman36/codex-code-search-mcp)](https://github.com/Apartman36/codex-code-search-mcp/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Glama](https://glama.ai/mcp/servers/Apartman36/codex-code-search-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Apartman36/codex-code-search-mcp)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-apartman36-codex-code-search-mcp-8cf5fcf8/badge.svg)](https://www.tensorblock.co/mcp/servers/github-apartman36-codex-code-search-mcp-8cf5fcf8)
 
 
@@ -309,8 +313,8 @@ npm run typecheck
 npm test
 ```
 
-See [SECURITY.md](docs/SECURITY.md), the
-[threat model](docs/security/THREAT_MODEL.md), and the current
+See [SECURITY.md](.github/SECURITY.md), the [security guide](docs/SECURITY.md),
+the [threat model](docs/security/THREAT_MODEL.md), and the current
 [security review](docs/security/SECURITY_REVIEW.md). No external security audit
 or complete privacy guarantee is claimed.
 
@@ -347,15 +351,19 @@ succeeds for the authorized account.
 
 ## Development, CI, and release
 
-The regular GitHub Actions workflow runs locked install, secret check,
-typecheck, lint, unit/integration tests, build, package dry run, and dependency
-audit on Windows and Ubuntu without credentials. A separate manually dispatched
-workflow sends only a hard-coded synthetic OpenRouter input and skips the smoke
-when the repository secret is absent.
+GitHub Actions runs locked install, secret check, typecheck, lint,
+unit/integration tests, build, E2E MCP tests, package dry run, and dependency
+audit on Windows and Ubuntu without credentials, alongside CodeQL
+(`javascript-typescript`), OpenSSF Scorecard, and Dependabot. All workflow
+actions are pinned to full 40-character commit SHAs with minimal
+`contents: read` default permissions. A separate manually dispatched workflow
+sends only a hard-coded synthetic OpenRouter input and skips when the
+repository secret is absent.
 
-See [DEVELOPMENT.md](docs/DEVELOPMENT.md) and [RELEASE.md](docs/RELEASE.md).
-`npm pack --dry-run` must show only compiled output and allowed public metadata;
-publishing to npm requires separate explicit authorization.
+See [CHANGELOG.md](CHANGELOG.md), [DEVELOPMENT.md](docs/DEVELOPMENT.md), and
+[RELEASE.md](docs/RELEASE.md). `npm pack --dry-run` must show only compiled
+output and allowed public metadata; publishing to npm requires separate explicit
+authorization.
 
 ## Research and acknowledgements
 

@@ -166,8 +166,10 @@ Searches only codebases indexed with `includeGitHistory: true`. This release's
 history retrieval is lexical BM25; results explicitly report
 `retrieval: "lexical"` and `semanticScore: null`. Results contain commit SHA,
 time, redacted author metadata, subject, changed paths/types, bounded redacted
-excerpt, change counts, commit type, and lexical score. Date filters compare the
-stored ISO timestamp; use ISO-8601 values.
+excerpt, change counts, commit type, and lexical score. Date filters accept
+ISO-8601 timestamps or `YYYY-MM-DD` dates (`dateTo` in `YYYY-MM-DD` format is
+inclusive through the end of that UTC day, and timestamps with timezone offsets
+are compared by instant).
 
 ## `get_chunk`
 

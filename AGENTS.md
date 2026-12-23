@@ -1,25 +1,5 @@
 # Project Instructions
 
-Use native Codex behavior by default.
-
-For non-trivial tasks involving architecture, external integrations,
-dependency choice, security, deployment, unfamiliar prior art, or
-costly-to-reverse decisions, briefly tell me that Stage 0 is warranted
-and offer to run `$stage-zero-research`.
-
-Do not suggest Stage 0 for trivial edits, obvious local fixes, or
-already-approved implementation work.
-
-After a completed implementation with a real Git diff and approved
-Stage-0 artifacts, offer `$claude-review-handoff` when independent review
-would add meaningful value.
-
-Do not require me to remember artifact filenames. Locate the current
-task directory and relevant artifacts yourself.
-
-Do not install overlapping planning, research, memory, or development
-frameworks unless I explicitly approve them.
-
 ## Codebase Search Protocol
 
 Before broadly scanning directories, use the `codebase_search` MCP tools.

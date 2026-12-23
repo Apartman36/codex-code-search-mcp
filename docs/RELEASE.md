@@ -1,7 +1,7 @@
 # Release Guide
 
-This project is prepared for an eventual npm/GitHub release but is currently
-private and pre-1.0. Do not publish to npm without explicit authorization.
+This project is published on GitHub (`Apartman36/codex-code-search-mcp`) and is
+currently pre-1.0. Do not publish to npm without explicit authorization.
 
 ## Release prerequisites
 
@@ -87,25 +87,23 @@ push without explicit authorization.
 
 ## GitHub publication
 
-Default a new repository to private because the software processes source code.
-When GitHub CLI is installed and authenticated:
+Verify the configured `origin` remote before pushing and never force-push to
+`main`:
 
 ```powershell
 gh auth status
-gh repo create codex-code-search-mcp --private --source=. --remote=origin --push
+git remote -v
 ```
 
-Verify current CLI syntax before execution. If `origin` already exists, inspect
-it, fetch safely, check divergence, and push without force. Authentication must
-use the browser/device flow; never request or print a personal access token.
+Authentication should use the browser/device flow; never paste or print a
+personal access token.
 
 ## npm publication
 
-Publishing is intentionally outside the initial task unless separately
-authorized. Before a future publish, remove `private: true` in a reviewed
-release commit, verify package ownership/name, enable provenance/2FA as
-appropriate, re-run every gate, and inspect the final tarball. Never use an npm
-token from chat or a committed file.
+Publishing to npm requires explicit authorization. Before publishing, verify
+package ownership/name, enable provenance/2FA as appropriate, re-run every gate,
+and inspect the final tarball. Never use an npm token from chat or a committed
+file.
 
 ## Rollback
 

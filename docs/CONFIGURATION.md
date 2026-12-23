@@ -31,8 +31,11 @@ precedence over `.env`. Do not put credentials in `.codex/config.toml`.
 | `GIT_HISTORY_REMOTE_EMBEDDING` | `false` | Reserved independent remote-history gate; current history retrieval is local lexical BM25 |
 
 Positive integer limits reject zero, negative, fractional, or non-numeric
-values. Boolean values accept `1`, `true`, `yes`, or `on` case-insensitively;
-all other supplied strings are false.
+values. Boolean values accept `1`, `true`, `yes`, `on`, `0`, `false`, `no`, or
+`off` case-insensitively; any other value fails startup validation. Blank
+template values for `CODE_SEARCH_DATA_DIR`, `CODE_SEARCH_MODEL_CACHE_DIR`,
+`OPENROUTER_API_KEY`, `openrouter_api_key`, and `OPENROUTER_BASE_URL` are
+treated as unset.
 
 This build accepts only the pinned local model and revision, q8 inference on
 CPU, and 384-dimensional normalized output. Changing the model variables to a
