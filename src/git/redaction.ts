@@ -23,7 +23,7 @@ const HISTORY_ONLY_PATTERNS: ReadonlyArray<{ name: string; expression: RegExp }>
   },
   {
     name: 'credential-url',
-    expression: /\b(?:https?|ssh):\/\/[^\s/:@]+:[^\s/@]+@/giu
+    expression: /\b[a-z][a-z0-9+.-]{1,15}:\/\/[^\s/:@]+:[^\s/@]+@/giu
   },
   {
     name: 'private-key-block',
@@ -62,6 +62,7 @@ export function redactGitHistoryText(input: string): GitRedactionResult {
   if (containedControlCharacters) findings.add('control-character');
   let text = controlled;
   for (const pattern of HISTORY_ONLY_PATTERNS) {
+    pattern.expression.lastIndex = 0;
     text = text.replace(pattern.expression, () => {
       findings.add(pattern.name);
       return `<redacted:${pattern.name}>`;

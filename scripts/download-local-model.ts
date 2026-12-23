@@ -31,7 +31,10 @@ async function downloadArtifact(path: string, url: string, bytes: number, digest
   const temporary = `${path}.${randomUUID()}.part`;
   try {
     const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(180_000) });
-    if (!response.ok || response.body === null) throw new Error(`Download failed with HTTP ${response.status}.`);
+    if (!response.ok || response.body === null) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new Error(`Download failed with HTTP ${response.status}.`);
+    }
     const contentLength = response.headers.get('content-length');
     if (contentLength !== null && Number(contentLength) !== bytes) {
       await response.body.cancel();
@@ -63,7 +66,9 @@ async function downloadArtifact(path: string, url: string, bytes: number, digest
     try {
       await rename(temporary, path);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'EEXIST' && code !== 'EPERM' && code !== 'EACCES') throw error;
+      await chmod(path, 0o666).catch(() => undefined);
       await rm(path, { force: true });
       await rename(temporary, path);
     }

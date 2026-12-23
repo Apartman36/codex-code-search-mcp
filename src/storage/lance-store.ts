@@ -511,7 +511,16 @@ export class LanceGenerationStore {
           );
         }
       }
-      const registry = await this.#readRegistryFile();
+      let registry: RegistryFile;
+      try {
+        registry = await this.#readRegistryFile();
+      } catch (error) {
+        this.#logger.warn('Corrupt registry will be rebuilt from authoritative pointers during activation.', {
+          codebaseId: stage.codebase.id,
+          error: error instanceof Error ? error.message : 'registry validation failed'
+        });
+        registry = await this.#registryFromPointers();
+      }
       options.signal?.throwIfAborted();
       await this.#buildIndexesAndValidate(stageDirectory, stage, manifest);
       options.signal?.throwIfAborted();
@@ -583,8 +592,9 @@ export class LanceGenerationStore {
     const active = await this.#readActive(codebaseId);
     if (active === null || active.manifest.chunkCount === 0) return [];
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.lexicalTable);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.lexicalTable);
       let builder = table
         .query()
         .fullTextSearch(new MatchQuery(ensureQuery(query), 'searchText', { operator: Operator.Or }))
@@ -595,7 +605,7 @@ export class LanceGenerationStore {
       const rows = await builder.toArray();
       return rows.map(row => ({ chunk: rowToChunk(row), score: scoreFromRow(row) }));
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -612,8 +622,9 @@ export class LanceGenerationStore {
     const optional = filterPredicate(options);
     const predicate = optional === undefined ? symbolPredicate : `${symbolPredicate} AND ${optional}`;
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.lexicalTable);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.lexicalTable);
       const rows = await table
         .query()
         .where(predicate)
@@ -628,7 +639,7 @@ export class LanceGenerationStore {
         }))
         .sort((left, right) => right.score - left.score || left.chunk.id.localeCompare(right.chunk.id));
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -642,8 +653,9 @@ export class LanceGenerationStore {
     const optional = filterPredicate(options);
     const predicate = optional === undefined ? "symbol <> ''" : "symbol <> '' AND " + optional;
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.lexicalTable);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.lexicalTable);
       const rows = await table
         .query()
         .where(predicate)
@@ -652,7 +664,7 @@ export class LanceGenerationStore {
         .toArray();
       return chunksFromRows(rows);
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -676,8 +688,9 @@ export class LanceGenerationStore {
     if (vectorManifest.chunkCount === 0) return [];
 
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(vectorManifest.tableName);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(vectorManifest.tableName);
       let builder = table
         .vectorSearch(Float32Array.from(queryVector))
         .column('vector')
@@ -697,7 +710,7 @@ export class LanceGenerationStore {
         };
       });
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -710,8 +723,9 @@ export class LanceGenerationStore {
     const active = await this.#readActive(codebaseId);
     if (active === null || !active.manifest.git.enabled || active.manifest.git.commitCount === 0) return [];
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.git.tableName);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.git.tableName);
       const rows = await table
         .query()
         .fullTextSearch(new MatchQuery(ensureQuery(query), 'searchText', { operator: Operator.Or }))
@@ -720,7 +734,7 @@ export class LanceGenerationStore {
         .toArray();
       return rows.map(row => ({ record: rowToGitHistory(row), score: scoreFromRow(row) }));
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -729,11 +743,12 @@ export class LanceGenerationStore {
     const active = await this.#readActive(codebaseId);
     if (active === null || !active.manifest.git.enabled) return [];
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.git.tableName);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.git.tableName);
       return (await table.query().select([...GIT_COLUMNS]).toArray()).map(rowToGitHistory);
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -743,8 +758,9 @@ export class LanceGenerationStore {
     const active = await this.#readActive(codebaseId);
     if (active === null) return [];
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.lexicalTable);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.lexicalTable);
       const output: CodeChunk[] = [];
       for (const batch of this.#batches([...new Set(chunkIds)])) {
         const rows = await table
@@ -757,7 +773,7 @@ export class LanceGenerationStore {
       const rank = new Map(chunkIds.map((id, index) => [id, index]));
       return output.sort((left, right) => (rank.get(left.id) ?? 0) - (rank.get(right.id) ?? 0));
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -766,11 +782,12 @@ export class LanceGenerationStore {
     const active = await this.#readActive(codebaseId);
     if (active === null) return [];
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(active.manifest.lexicalTable);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(active.manifest.lexicalTable);
       return chunksFromRows(await table.query().select([...CHUNK_COLUMNS]).toArray());
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }
@@ -786,15 +803,16 @@ export class LanceGenerationStore {
     if (vectorManifest === undefined) return [];
     assertFingerprintCompatibility(fingerprintId, vectorManifest.fingerprint, fingerprint);
     const connection = await connect(this.#paths.databaseIn(active.generationDirectory));
-    const table = await connection.openTable(vectorManifest.tableName);
+    let table: Table | undefined;
     try {
+      table = await connection.openTable(vectorManifest.tableName);
       const rows = await table.query().select([...CHUNK_COLUMNS, 'vector']).toArray();
       return rows.map(row => ({
         chunk: rowToChunk(row),
         vector: vectorValues((row as Record<string, unknown>).vector)
       }));
     } finally {
-      table.close();
+      table?.close();
       connection.close();
     }
   }

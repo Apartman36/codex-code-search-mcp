@@ -38,28 +38,32 @@ function boundedClone(value: unknown, state: CloneState, depth = 0): unknown {
     return '<circular>';
   }
   state.seen.add(value);
-  if (Array.isArray(value)) {
-    const output: unknown[] = [];
-    const count = Math.min(value.length, 1_000);
-    for (let index = 0; index < count && state.remaining > 0; index += 1) {
-      output.push(boundedClone(value[index], state, depth + 1));
+  try {
+    if (Array.isArray(value)) {
+      const output: unknown[] = [];
+      const count = Math.min(value.length, 1_000);
+      for (let index = 0; index < count && state.remaining > 0; index += 1) {
+        output.push(boundedClone(value[index], state, depth + 1));
+      }
+      if (output.length < value.length) state.truncated = true;
+      return output;
     }
-    if (output.length < value.length) state.truncated = true;
+    const output: Record<string, unknown> = {};
+    let count = 0;
+    for (const key in value) {
+      if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+      if (count >= 1_000 || state.remaining <= 0) {
+        state.truncated = true;
+        break;
+      }
+      state.remaining -= key.length + 4;
+      output[key] = boundedClone((value as Record<string, unknown>)[key], state, depth + 1);
+      count += 1;
+    }
     return output;
+  } finally {
+    state.seen.delete(value);
   }
-  const output: Record<string, unknown> = {};
-  let count = 0;
-  for (const key in value) {
-    if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
-    if (count >= 1_000 || state.remaining <= 0) {
-      state.truncated = true;
-      break;
-    }
-    state.remaining -= key.length + 4;
-    output[key] = boundedClone((value as Record<string, unknown>)[key], state, depth + 1);
-    count += 1;
-  }
-  return output;
 }
 
 /**
@@ -111,6 +115,7 @@ export function boundedJson(value: unknown, maxChars: number): BoundedJson {
     if (text.length <= maxChars) break;
     previewLength -= Math.max(1, text.length - maxChars);
   }
+  if (text.length > maxChars) text = minimumEnvelope;
   return { text, truncated: true, originalChars };
 }
 

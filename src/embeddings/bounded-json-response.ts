@@ -11,15 +11,27 @@ export async function readBoundedJsonResponse(response: Response, maximumBytes: 
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let received = 0;
-  for (;;) {
-    const item = await reader.read();
-    if (item.done) break;
-    received += item.value.byteLength;
-    if (received > maximumBytes) {
-      await reader.cancel();
-      throw new Error(`Provider response exceeds the ${String(maximumBytes)}-byte safety limit.`);
+  let completed = false;
+  try {
+    for (;;) {
+      const item = await reader.read();
+      if (item.done) {
+        completed = true;
+        break;
+      }
+      received += item.value.byteLength;
+      if (received > maximumBytes) {
+        await reader.cancel();
+        completed = true;
+        throw new Error(`Provider response exceeds the ${String(maximumBytes)}-byte safety limit.`);
+      }
+      chunks.push(item.value);
     }
-    chunks.push(item.value);
+  } finally {
+    if (!completed) {
+      await reader.cancel().catch(() => undefined);
+    }
+    reader.releaseLock();
   }
   const bytes = Buffer.concat(chunks, received);
   try {

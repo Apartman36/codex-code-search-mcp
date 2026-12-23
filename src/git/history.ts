@@ -78,7 +78,11 @@ function baseGitArgs(): string[] {
     '-c',
     'color.ui=false',
     '-c',
+    'core.fsmonitor=false',
+    '-c',
     'core.quotepath=false',
+    '-c',
+    'core.untrackedCache=false',
     '-c',
     'i18n.logOutputEncoding=utf-8'
   ];
@@ -313,16 +317,23 @@ async function buildRecord(
   const selectedPaths = changes.paths
     .slice(0, limits.maxChangedPaths)
     .map(path => toCodebaseRelativePath(path, pathspec));
-  const redactedPaths = selectedPaths.map(path => boundedRedactedGitText(path, 2_048).text);
+  const redactedPathResults = selectedPaths.map(path => boundedRedactedGitText(path, 2_048));
+  const redactedPaths = redactedPathResults.map(result => result.text);
   if (changes.paths.length > selectedPaths.length) {
     redactedPaths.push(`<paths omitted: ${String(changes.paths.length - selectedPaths.length)}>`);
   }
-  const authorName = options.includeAuthorName === false
+  const redactedAuthorName = options.includeAuthorName === false
+    ? null
+    : redactGitHistoryText(metadata.authorName);
+  const redactedAuthorEmail = options.includeAuthorEmail === true
+    ? redactGitHistoryText(metadata.authorEmail)
+    : null;
+  const authorName = redactedAuthorName === null
     ? '<redacted:author-name>'
-    : redactGitHistoryText(metadata.authorName).text;
-  const authorEmail = options.includeAuthorEmail === true
-    ? redactGitHistoryText(metadata.authorEmail).text
-    : '<redacted:author-email>';
+    : redactedAuthorName.text;
+  const authorEmail = redactedAuthorEmail === null
+    ? '<redacted:author-email>'
+    : redactedAuthorEmail.text;
   const body = bodyParts.join('\n').trim();
   const changedPaths = redactedPaths.join('\n');
   const selectedTypes = changes.types.slice(0, limits.maxChangedPaths);
@@ -339,7 +350,9 @@ async function buildRecord(
   const findings = new Set([
     ...redactedMetadata.findings,
     ...patch.findings,
-    ...selectedPaths.flatMap(path => redactGitHistoryText(path).findings)
+    ...redactedPathResults.flatMap(result => result.findings),
+    ...(redactedAuthorName?.findings ?? []),
+    ...(redactedAuthorEmail?.findings ?? [])
   ]);
   return {
     record: {

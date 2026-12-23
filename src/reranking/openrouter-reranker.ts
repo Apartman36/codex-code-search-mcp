@@ -97,7 +97,7 @@ export class OpenRouterReranker implements Reranker {
             headers: {
               Authorization: `Bearer ${this.#config.apiKey}`,
               'Content-Type': 'application/json',
-              'HTTP-Referer': 'https://github.com/codex-code-search-mcp',
+              'HTTP-Referer': 'https://github.com/Apartman36/codex-code-search-mcp',
               'X-Title': 'codex-code-search-mcp'
             },
             body: JSON.stringify({
@@ -111,6 +111,7 @@ export class OpenRouterReranker implements Reranker {
             signal
           });
           if (!response.ok) {
+            await response.body?.cancel().catch(() => undefined);
             throw new HttpStatusError(
               response.status,
               `OpenRouter reranker unavailable (${response.status}).`,

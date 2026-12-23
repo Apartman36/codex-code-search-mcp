@@ -93,12 +93,29 @@ async function executablePathCandidates(): Promise<string[]> {
 
 async function resolveTrustedGitExecutable(cwd: string, configured?: string): Promise<string> {
   if (configured !== undefined) {
+    if (process.platform === 'win32' && /^(?:\\\\|\/\/|\\\\[?.]\\)/u.test(configured.trim())) {
+      throw new CodeSearchError('UNSAFE_GIT_EXECUTABLE', 'UNC and Windows device Git executable paths are refused.');
+    }
     if (!isAbsolute(configured)) {
       throw new CodeSearchError('UNSAFE_GIT_EXECUTABLE', 'Configured Git executable must be an absolute path.');
     }
     const canonical = await realpath(configured).catch(error => {
       throw new CodeSearchError('GIT_NOT_FOUND', 'Configured Git executable could not be resolved.', { cause: error });
     });
+    if (process.platform === 'win32' && /^(?:\\\\|\/\/|\\\\[?.]\\)/u.test(canonical)) {
+      throw new CodeSearchError('UNSAFE_GIT_EXECUTABLE', 'UNC and Windows device Git executable paths are refused.');
+    }
+    const info = await stat(canonical).catch(error => {
+      throw new CodeSearchError('GIT_NOT_FOUND', 'Configured Git executable could not be inspected.', { cause: error });
+    });
+    if (!info.isFile()) {
+      throw new CodeSearchError('UNSAFE_GIT_EXECUTABLE', 'Configured Git executable must be a regular file.');
+    }
+    if (process.platform !== 'win32') {
+      await access(canonical, constants.X_OK).catch(error => {
+        throw new CodeSearchError('UNSAFE_GIT_EXECUTABLE', 'Configured Git executable is not executable.', { cause: error });
+      });
+    }
     if (isInsideOrEqual(cwd, canonical)) {
       throw new CodeSearchError('UNSAFE_GIT_EXECUTABLE', 'Git executable inside the indexed repository is refused.');
     }

@@ -140,6 +140,30 @@ export interface FileReadResult {
   currentFileHash: string;
 }
 
+function matchesDateBounds(committedAt: string, dateFrom?: string, dateTo?: string): boolean {
+  const commitMs = Date.parse(committedAt);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/u;
+  if (dateFrom !== undefined) {
+    const normalizedFrom = dateOnly.test(dateFrom) ? `${dateFrom}T00:00:00.000Z` : dateFrom;
+    const fromMs = Date.parse(normalizedFrom);
+    if (!Number.isNaN(commitMs) && !Number.isNaN(fromMs)) {
+      if (commitMs < fromMs) return false;
+    } else if (committedAt < dateFrom) {
+      return false;
+    }
+  }
+  if (dateTo !== undefined) {
+    const normalizedTo = dateOnly.test(dateTo) ? `${dateTo}T23:59:59.999Z` : dateTo;
+    const toMs = Date.parse(normalizedTo);
+    if (!Number.isNaN(commitMs) && !Number.isNaN(toMs)) {
+      if (commitMs > toMs) return false;
+    } else if (committedAt > dateTo) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function pathMatches(path: string, pattern?: string): boolean {
   return pattern === undefined || minimatch(path, pattern, { dot: true, nocase: process.platform === 'win32' });
 }
@@ -284,17 +308,19 @@ export class SearchService {
         query,
         ...ranked.filter(candidate => candidate.score >= 4).slice(0, 3).map(candidate => candidate.chunk.symbol)
       ].filter(term => /^[\p{L}_$][\p{L}\p{N}_$]{0,255}$/u.test(term)));
-      const references = referenceTerms.size === 0
+      const referencePatterns = [...referenceTerms].map(term => {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+        return new RegExp(`(?<![\\p{L}\\p{N}_$])${escaped}(?![\\p{L}\\p{N}_$])`, 'gu');
+      });
+      const references = referencePatterns.length === 0
         ? []
         : referenceChunks
             .filter(chunk => !definitionIds.has(chunk.id))
             .map(chunk => {
               let occurrences = 0;
-              for (const term of referenceTerms) {
-                const escaped = term.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-                occurrences += [...chunk.content.matchAll(
-                  new RegExp(`(?<![\\p{L}\\p{N}_$])${escaped}(?![\\p{L}\\p{N}_$])`, 'gu')
-                )].length;
+              for (const pattern of referencePatterns) {
+                pattern.lastIndex = 0;
+                occurrences += [...chunk.content.matchAll(pattern)].length;
               }
               return { chunk, score: occurrences === 0 ? 0 : 1 + Math.min(0.5, occurrences * 0.1) };
             })
@@ -332,7 +358,10 @@ export class SearchService {
     }
     results.sort(
       (left, right) =>
-        (right.symbolScore ?? 0) - (left.symbolScore ?? 0) || left.relativePath.localeCompare(right.relativePath, 'en')
+        (right.symbolScore ?? 0) - (left.symbolScore ?? 0) ||
+        left.codebase.localeCompare(right.codebase, 'en') ||
+        left.relativePath.localeCompare(right.relativePath, 'en') ||
+        left.startLine - right.startLine
     );
     return {
       results: results.slice(0, limit),
@@ -351,17 +380,16 @@ export class SearchService {
       input.signal?.throwIfAborted();
       const hits = await this.#store.gitHistorySearch(codebase.id, input.query, { limit: 1_000 });
       input.signal?.throwIfAborted();
-      for (const hit of hits) {
       const activeManifest = await this.#store.getActiveManifest(codebase.id);
       if (activeManifest === null) throw new Error('Codebase index was removed during Git history search.');
       if (activeManifest.generation !== manifest.generation) {
         if (generationRetry >= 2) throw new Error('Active index changed repeatedly during Git history search; retry the query.');
         return this.searchGitHistory(input, generationRetry + 1);
       }
+      for (const hit of hits) {
         const record = hit.record;
         if (input.pathFilter !== undefined && !record.changedPaths.split('\n').some(path => pathMatches(path, input.pathFilter))) continue;
-        if (input.dateFrom !== undefined && record.committedAt < input.dateFrom) continue;
-        if (input.dateTo !== undefined && record.committedAt > input.dateTo) continue;
+        if (!matchesDateBounds(record.committedAt, input.dateFrom, input.dateTo)) continue;
         if (input.author !== undefined && !record.authorName.toLocaleLowerCase().includes(input.author.toLocaleLowerCase())) continue;
         if (input.commitType !== undefined && record.commitType !== input.commitType) continue;
         results.push({ ...record, codebase: codebase.name, lexicalScore: hit.score, semanticScore: null, retrieval: 'lexical' });
@@ -407,6 +435,7 @@ export class SearchService {
         return this.getContext(chunkId, codebase, before, after, generationRetry + 1);
       }
       const index = chunks.findIndex(chunk => chunk.id === chunkId);
+      if (index === -1) return [target];
       return chunks.slice(Math.max(0, index - Math.max(0, before)), index + Math.max(0, after) + 1);
     }
     throw new Error('Chunk was not found in the selected indexes.');
@@ -420,11 +449,8 @@ export class SearchService {
     const targets = await this.resolveCodebases(codebaseSelector);
     const target = targets[0];
     if (target === undefined) throw new Error('Codebase was not found.');
-    const manifestEntry = Object.values(target.manifest.files).find(file =>
-      process.platform === 'win32'
-        ? file.relativePath.toLocaleLowerCase('en-US') === relativePath.replaceAll('\\', '/').toLocaleLowerCase('en-US')
-        : file.relativePath === relativePath.replaceAll('\\', '/')
-    );
+    const key = relativePathKey(relativePath);
+    const manifestEntry = Object.hasOwn(target.manifest.files, key) ? target.manifest.files[key] : undefined;
     if (manifestEntry === undefined) throw new Error('File is not part of the active index.');
     const path = await resolveExistingInsideRoot(target.codebase.root, manifestEntry.relativePath);
     assertInsideRoot(target.codebase.root, path);
@@ -482,6 +508,7 @@ export class SearchService {
     const symbolHits = rankSymbols([...symbolPool.values()], input.query, candidateLimit);
     const diagnostics: string[] = [];
     let vectorHits: RankedChunk[] = [];
+    let vectorQueryRan = false;
     let activeFingerprint = 'lexical-only';
     let degraded = false;
     const vectorManifests = Object.values(manifest.vectors);
@@ -508,6 +535,7 @@ export class SearchService {
           input.signal === undefined ? {} : { signal: input.signal }
         );
         const stored = await this.#store.vectorSearch(codebase.id, live, queryVector, filter);
+        vectorQueryRan = true;
         vectorHits = stored
           .filter(hit => pathMatches(hit.chunk.relativePath, input.pathFilter))
           .map(hit => ({ chunk: hit.chunk, score: hit.score }));
@@ -521,7 +549,7 @@ export class SearchService {
         diagnostics.push(`${choice.fingerprint.provider} vector search unavailable: ${error instanceof Error ? error.message : 'provider failed'}`);
       }
     }
-    if (vectorHits.length === 0) {
+    if (!vectorQueryRan) {
       degraded = true;
       diagnostics.push('DEGRADED MODE: BM25 and symbol retrieval only; no compatible vector query ran');
     }

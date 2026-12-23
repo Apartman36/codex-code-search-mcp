@@ -153,6 +153,19 @@ export function validateManifest(value: unknown, codebaseId?: string): IndexMani
     throw new CodeSearchError('STORAGE_CORRUPT', 'Manifest Git last commit field is invalid.');
   }
   assertTableName(stringField(git, 'tableName', 'Manifest Git index'));
+  if (git.cursor !== undefined) {
+    const cursor = asRecord(git.cursor, 'Manifest Git cursor');
+    if (integerField(cursor, 'schemaVersion', 'Manifest Git cursor') !== 1) {
+      throw new CodeSearchError('STORAGE_CORRUPT', 'Manifest Git cursor schema version is invalid.');
+    }
+    if (typeof cursor.lastCommit !== 'string') {
+      throw new CodeSearchError('STORAGE_CORRUPT', 'Manifest Git cursor lastCommit is invalid.');
+    }
+    stringField(cursor, 'collectedAt', 'Manifest Git cursor');
+    if (cursor.scopeId !== undefined && typeof cursor.scopeId !== 'string') {
+      throw new CodeSearchError('STORAGE_CORRUPT', 'Manifest Git cursor scopeId is invalid.');
+    }
+  }
   return value as IndexManifest;
 }
 
