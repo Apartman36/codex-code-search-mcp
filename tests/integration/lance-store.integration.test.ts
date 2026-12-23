@@ -228,5 +228,16 @@ describe('LanceGenerationStore integration', () => {
     expect(snapshot.recoveredEntries).toBeGreaterThanOrEqual(2);
     await recovered.repairRegistry();
     expect(await readFile(registryPath, 'utf8')).not.toContain('ghost');
+
+    await writeFile(registryPath, '{corrupt-before-commit', 'utf8');
+    const secondChunk = makeChunk(codebase.id, 'committedAfterCorruptRegistry');
+    const secondStage = await recovered.createGeneration({
+      codebase,
+      generation: 'recovered-commit-generation',
+      chunks: [secondChunk]
+    });
+    await recovered.commitGeneration(secondStage, makeManifest(secondStage, [secondChunk]));
+    expect((await recovered.getRegistry()).registry.codebases[codebase.id]?.activeGeneration)
+      .toBe('recovered-commit-generation');
   });
 });

@@ -196,4 +196,27 @@ describe('scanCodebase', () => {
       scanCodebase(root, { maxFileBytes: 4_096, signal: controller.signal })
     ).rejects.toThrow('unit cancellation');
   });
+
+  it('handles files with over 130,000 short lines without call-stack overflow', async () => {
+    const manyLines = 'a=1\n'.repeat(135_000);
+    await put('many-lines.py', manyLines);
+
+    const result = await scanCodebase(root, { maxFileBytes: 1_048_576 });
+
+    expect(result.files.map(file => file.relativePath)).toEqual(['many-lines.py']);
+    expect(result.stats.skippedUnreadable).toBe(0);
+    expect(result.stats.skippedMinified).toBe(0);
+  });
+
+  it('excludes directories starting with double-dots inside excludedAbsoluteRoots', async () => {
+    await put('src/keep.ts', 'export const keep = true;\n');
+    await put('custom-root/..hidden-cache/skip.ts', 'export const skip = true;\n');
+
+    const result = await scanCodebase(root, {
+      maxFileBytes: 4_096,
+      excludedAbsoluteRoots: [join(root, 'custom-root')]
+    });
+
+    expect(result.files.map(file => file.relativePath)).toEqual(['src/keep.ts']);
+  });
 });

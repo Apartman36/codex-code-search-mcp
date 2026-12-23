@@ -166,7 +166,23 @@ describe('retry policy', () => {
     expect(retryAfterMs('1.5', now)).toBe(1_500);
     expect(retryAfterMs('Thu, 01 Jan 2026 00:00:03 GMT', now)).toBe(3_000);
     expect(retryAfterMs('invalid', now)).toBeNull();
+    expect(retryAfterMs('', now)).toBeNull();
+    expect(retryAfterMs('   ', now)).toBeNull();
     expect(retryAfterMs(null, now)).toBeNull();
+  });
+
+  it('removes abort listeners after normal backoff sleep completes', async () => {
+    const controller = new AbortController();
+    const removeSpy = vi.spyOn(controller.signal, 'removeEventListener');
+    const operation = vi
+      .fn<(attempt: number) => Promise<string>>()
+      .mockRejectedValueOnce(new HttpStatusError(503, 'temporary', '0.01'))
+      .mockResolvedValue('recovered');
+
+    await expect(
+      withRetry(operation, { attempts: 2, signal: controller.signal })
+    ).resolves.toBe('recovered');
+    expect(removeSpy).toHaveBeenCalledWith('abort', expect.any(Function));
   });
 });
 
@@ -292,6 +308,23 @@ describe('OpenRouter embedding provider safety', () => {
     expect(message).toContain('free endpoint unavailable without credits (402)');
     expect(message).not.toContain(apiKey);
     expect(message).not.toContain('provider-private-detail');
+  });
+
+  it('cancels the response body on non-OK HTTP responses to avoid connection leaks', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      cancel() {
+        cancelled = true;
+      }
+    });
+    const fetchMock = vi.fn(async () => new Response(body, { status: 403 }));
+    const provider = new OpenRouterEmbeddingProvider(openRouterConfig(), {
+      allowSourceTransmission: true,
+      fetch: fetchMock
+    });
+
+    await expect(provider.embedQuery('safe query')).rejects.toMatchObject({ status: 403 });
+    expect(cancelled).toBe(true);
   });
 
   it('retries rate limits at most three times and rejects malformed or wrong-dimensional responses', async () => {

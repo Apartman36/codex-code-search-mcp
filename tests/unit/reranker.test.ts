@@ -82,4 +82,22 @@ describe('OpenRouterReranker response validation', () => {
     expect(outcome.scores.size).toBe(0);
     expect(outcome.diagnostic).toMatch(/response exceeds.*safety limit/iu);
   });
+
+  it('cancels the response body on non-OK HTTP responses', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      cancel() {
+        cancelled = true;
+      }
+    });
+    const fetchMock = vi.fn(async () => new Response(body, { status: 403 }));
+    const reranker = new OpenRouterReranker(config(), {
+      allowSourceTransmission: true,
+      fetch: fetchMock
+    });
+
+    const outcome = await reranker.rerank({ query: 'safe synthetic query', candidates: candidates(), mode: 'on' });
+    expect(outcome.applied).toBe(false);
+    expect(cancelled).toBe(true);
+  });
 });
