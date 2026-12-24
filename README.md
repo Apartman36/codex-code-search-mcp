@@ -55,6 +55,8 @@ then switches the active manifest. A failed or interrupted build leaves the
 prior generation searchable. MiniLM and Nemotron vectors live in separate
 tables and are never mixed.
 
+![codex-code-search-mcp hybrid indexing and retrieval architecture](docs/assets/chart-architecture.png)
+
 ## Requirements
 
 - Windows 10/11 or a current Ubuntu runner
