@@ -1,5 +1,5 @@
 export const APP_NAME = 'codex-code-search-mcp';
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '1.0.0';
 export const INDEX_SCHEMA_VERSION = 1;
 export const CHUNKER_SCHEMA_VERSION = 1;
 export const DEFAULT_MAX_FILE_BYTES = 1_048_576;

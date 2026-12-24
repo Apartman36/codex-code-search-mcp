@@ -299,7 +299,7 @@ describe('built distribution package acceptance', () => {
       [resolve('dist/cli/main.js'), '--version'],
       { cwd: resolve('.'), env: getDefaultEnvironment(), encoding: 'utf8' }
     );
-    expect(String(direct.stdout).trim()).toBe('0.1.0');
+    expect(String(direct.stdout).trim()).toBe('1.0.0');
     expect(String(direct.stderr)).toBe('');
 
     const temporary = await mkdtemp(join(tmpdir(), 'code-search-bin-link-'));
@@ -317,7 +317,7 @@ describe('built distribution package acceptance', () => {
         [linkedEntry, '--version'],
         { cwd: resolve('.'), env: getDefaultEnvironment(), encoding: 'utf8' }
       );
-      expect(String(linked.stdout).trim()).toBe('0.1.0');
+      expect(String(linked.stdout).trim()).toBe('1.0.0');
       expect(String(linked.stderr)).toBe('');
     } finally {
       await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });

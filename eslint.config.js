@@ -6,6 +6,7 @@ export default tseslint.config(
     ignores: [
       'coverage/**',
       'dist/**',
+      'fuzz/**',
       'node_modules/**',
       'eslint.config.js',
       'scripts/**/*.mjs',

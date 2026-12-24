@@ -2,7 +2,13 @@
 
 All notable changes to `codex-code-search-mcp` are documented in this file.
 
-## Unreleased
+## 1.0.0 - 2026-12-24
+
+- **Continuous Fuzzing, Signed Releases, and MCP Registry Metadata (`.clusterfuzzlite/`, `fuzz/`, `.github/workflows/cifuzz.yml`, `.github/workflows/release.yml`, `server.json`):**
+  - Added ClusterFuzzLite continuous fuzzing with Jazzer.js targeting untrusted secret redaction (`src/security/redaction.ts`, `src/git/redaction.ts`) and bounded MCP JSON response framing (`src/mcp/response.ts`).
+  - Added SHA-pinned signed release workflow (`.github/workflows/release.yml`) producing npm release tarballs with keyless OIDC Sigstore signatures (`.sigstore.json`) and SLSA v1.0 build provenance attestations (`.intoto.jsonl`).
+  - Added Official MCP Registry metadata (`server.json`, `package.json` `mcpName`, `README.md` marker, and OCI image label) for `io.github.Apartman36/codex-code-search-mcp`.
+  - Upgraded MCP SDK (`@modelcontextprotocol/server`, `@modelcontextprotocol/client`), Vitest, minimatch, and pinned transitive dependency overrides to eliminate known OSV advisories.
 
 - **Configuration and Redaction Hardening (`src/config/config.ts`, `src/security/redaction.ts`, `src/git/redaction.ts`, `src/git/history.ts`, `src/git/process.ts`):**
   - Treated blank `.env` template values (`CODE_SEARCH_DATA_DIR`, `CODE_SEARCH_MODEL_CACHE_DIR`, `OPENROUTER_API_KEY`, `openrouter_api_key`, `OPENROUTER_BASE_URL`) as unset so copied `.env.example` files never resolve data directories to `process.cwd()` or mask legacy key fallback.

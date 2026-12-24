@@ -356,7 +356,8 @@ succeeds for the authorized account.
 GitHub Actions runs locked install, secret check, typecheck, lint,
 unit/integration tests, build, E2E MCP tests, package dry run, and dependency
 audit on Windows and Ubuntu without credentials, alongside CodeQL
-(`javascript-typescript`), OpenSSF Scorecard, and Dependabot. All workflow
+(`javascript-typescript`), ClusterFuzzLite (Jazzer.js), OpenSSF Scorecard,
+signed Sigstore/SLSA releases, and Dependabot. All workflow
 actions are pinned to full 40-character commit SHAs with minimal
 `contents: read` default permissions. A separate manually dispatched workflow
 sends only a hard-coded synthetic OpenRouter input and skips when the
@@ -393,3 +394,5 @@ No upstream application code was copied. See the
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+<!-- mcp-name: io.github.Apartman36/codex-code-search-mcp -->

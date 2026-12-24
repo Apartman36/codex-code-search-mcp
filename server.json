@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Apartman36/codex-code-search-mcp",
+  "title": "Codex Code Search MCP",
+  "description": "Local-first hybrid codebase search MCP server with LanceDB BM25, vectors, Tree-sitter, and Git.",
+  "version": "1.0.0",
+  "websiteUrl": "https://github.com/Apartman36/codex-code-search-mcp",
+  "repository": {
+    "url": "https://github.com/Apartman36/codex-code-search-mcp",
+    "source": "github",
+    "id": "1506047371"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "codex-code-search-mcp",
+      "version": "1.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CODE_SEARCH_DATA_DIR",
+          "description": "Directory for local LanceDB indexes and manifests.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "CODE_SEARCH_MODEL_CACHE_DIR",
+          "description": "Directory for the pinned offline local MiniLM model cache.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "CODE_SEARCH_EMBEDDING_PROVIDER",
+          "description": "Embedding provider selection (local, openrouter, or none).",
+          "default": "local",
+          "choices": [
+            "local",
+            "openrouter",
+            "none"
+          ],
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

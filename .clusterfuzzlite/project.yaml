@@ -1,0 +1,7 @@
+homepage: "https://github.com/Apartman36/codex-code-search-mcp"
+language: javascript
+base_os_version: ubuntu-24-04
+fuzzing_engines:
+  - libfuzzer
+sanitizers:
+  - address
