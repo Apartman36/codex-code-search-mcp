@@ -1,7 +1,5 @@
 .git
 .github
-.clusterfuzzlite
-fuzz
 .codex
 .env
 .env.*
