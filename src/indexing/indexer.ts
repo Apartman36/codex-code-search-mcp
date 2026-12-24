@@ -203,37 +203,45 @@ export class IndexingService {
     const manifest = await this.#store.getActiveManifest(codebaseIdValue);
     if (manifest === null) throw new Error(`Codebase ${codebaseIdValue} does not have an active index.`);
     this.#setProgress(codebaseIdValue, 'embedding', 0, manifest.chunkCount, 'Building explicit local fallback index.');
-    const chunks = await this.#store.readAllChunks(codebaseIdValue);
-    const vectors: BuiltVectorSet[] = [];
-    for (const existing of Object.values(manifest.vectors)) {
-      if (existing.fingerprint.provider === 'local') continue;
-      vectors.push({
-        fingerprint: existing.fingerprint,
-        records: await this.#store.readAllVectors(codebaseIdValue, existing.fingerprint)
-      });
+    try {
+      const chunks = await this.#store.readAllChunks(codebaseIdValue);
+      const vectors: BuiltVectorSet[] = [];
+      for (const existing of Object.values(manifest.vectors)) {
+        if (existing.fingerprint.provider === 'local') continue;
+        vectors.push({
+          fingerprint: existing.fingerprint,
+          records: await this.#store.readAllVectors(codebaseIdValue, existing.fingerprint)
+        });
+      }
+      const local = this.#provider('local', false);
+      vectors.push(await this.#embedAll(local, chunks, signal));
+      const gitRecords = await this.#store.readAllGitHistory(codebaseIdValue);
+      signal?.throwIfAborted();
+      const activated = await this.#activateSnapshot(manifest, chunks, vectors, gitRecords, signal);
+      await this.#store.cleanup(codebaseIdValue).catch(() => undefined);
+      this.#setProgress(codebaseIdValue, 'idle', chunks.length, chunks.length, 'Local fallback index ready.');
+      await this.#store.recordLastFailure(codebaseIdValue, '').catch(() => undefined);
+      return {
+        manifest: activated,
+        warnings: [],
+        degraded: false,
+        scan: {
+          files: activated.fileCount,
+          chunks: activated.chunkCount,
+          added: 0,
+          modified: 0,
+          deleted: 0,
+          unchanged: activated.fileCount
+        },
+        providers: vectors.map(vector => `${vector.fingerprint.provider}:${embeddingFingerprintId(vector.fingerprint)}`),
+        timingsMs: { total: performance.now() - started }
+      };
+    } catch (error) {
+      const message = sanitizeLogText(error instanceof Error ? error.message : 'Local fallback build failed.');
+      this.#setProgress(codebaseIdValue, 'failed', 0, 0, message, message);
+      await this.#store.recordLastFailure(codebaseIdValue, message).catch(() => undefined);
+      throw error;
     }
-    const local = this.#provider('local', false);
-    vectors.push(await this.#embedAll(local, chunks, signal));
-    const gitRecords = await this.#store.readAllGitHistory(codebaseIdValue);
-    signal?.throwIfAborted();
-    const activated = await this.#activateSnapshot(manifest, chunks, vectors, gitRecords, signal);
-    await this.#store.cleanup(codebaseIdValue).catch(() => undefined);
-    this.#setProgress(codebaseIdValue, 'idle', chunks.length, chunks.length, 'Local fallback index ready.');
-    return {
-      manifest: activated,
-      warnings: [],
-      degraded: false,
-      scan: {
-        files: activated.fileCount,
-        chunks: activated.chunkCount,
-        added: 0,
-        modified: 0,
-        deleted: 0,
-        unchanged: activated.fileCount
-      },
-      providers: vectors.map(vector => `${vector.fingerprint.provider}:${embeddingFingerprintId(vector.fingerprint)}`),
-      timingsMs: { total: performance.now() - started }
-    };
   }
 
   async clearIndex(
@@ -472,12 +480,14 @@ export class IndexingService {
     const chunks: CodeChunk[] = oldChunks.filter(chunk => unchanged.has(chunk.pathKey));
     const changed = files.filter(file => !unchanged.has(file.pathKey));
     const limit = pLimit(Math.max(1, Math.min(4, this.#config.watcherEnabled ? 4 : 2)));
+    let completedFiles = 0;
     const extracted = await Promise.all(
-      changed.map((file, index) =>
+      changed.map(file =>
         limit(async () => {
           signal?.throwIfAborted();
           const value = await chunkFile(file, codebaseIdValue);
-          this.#setProgress(codebaseIdValue, 'chunking', index + 1, changed.length, 'Extracting semantic chunks.');
+          completedFiles += 1;
+          this.#setProgress(codebaseIdValue, 'chunking', completedFiles, changed.length, 'Extracting semantic chunks.');
           return value;
         })
       )

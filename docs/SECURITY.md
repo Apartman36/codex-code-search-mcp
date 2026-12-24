@@ -72,10 +72,12 @@ only a verified bundle. Do not replace cached artifacts manually.
 ## Reporting a vulnerability
 
 Do not include exploit payloads, credentials, private source, or private index
-content in a public issue. Once a GitHub remote exists, use its private security
-advisory channel. Until then, contact the repository owner through an already
-established private channel. Include the affected version, impact, minimal
-redacted reproduction, and whether remote transmission occurred.
+content in a public issue. Report suspected vulnerabilities privately through
+GitHub Private Vulnerability Reporting:
+`https://github.com/Apartman36/codex-code-search-mcp/security/advisories/new`.
+See `.github/SECURITY.md` for response timelines and coordinated disclosure
+policy. Include the affected version, impact, minimal redacted reproduction,
+and whether remote transmission occurred.
 
 On suspected disclosure, stop the server, rotate the affected credential
 outside chat and command arguments, preserve only redacted diagnostics, and

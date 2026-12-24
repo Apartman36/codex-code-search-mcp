@@ -1,9 +1,10 @@
-import { readFile, stat } from 'node:fs/promises';
+import { constants, type Stats } from 'node:fs';
+import { open, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { AppConfig } from '../config/config.js';
 import type { IndexingService } from '../indexing/indexer.js';
 import type { Logger } from '../logging/logger.js';
-import { relativePathKey, resolveExistingInsideRoot } from '../security/paths.js';
+import { assertInsideRoot, relativePathKey, resolveExistingInsideRoot } from '../security/paths.js';
 import { sanitizeLogText } from '../security/redaction.js';
 import type { LanceGenerationStore } from '../storage/index.js';
 import type { IndexManifest } from '../types.js';
@@ -68,6 +69,10 @@ function isInsideOrEqual(root: string, candidate: string): boolean {
   const difference = relative(resolve(root), resolve(candidate));
   return difference === ''
     || (!difference.startsWith('..' + sep) && difference !== '..' && !isAbsolute(difference));
+}
+
+function sameFileIdentity(left: Stats, right: Stats): boolean {
+  return left.dev === right.dev && left.ino === right.ino && left.isFile() === right.isFile();
 }
 
 function hasRemoteVectors(manifest: IndexManifest): boolean {
@@ -257,7 +262,10 @@ export class WatcherManager {
 
   async #initialize(managed: ManagedWatcher): Promise<void> {
     while (this.#isCurrent(managed) && !managed.watcher.health().ready) {
-      await new Promise(resolvePromise => setTimeout(resolvePromise, WATCHER_READY_POLL_MS));
+      await new Promise<void>(resolvePromise => {
+        const timer = setTimeout(resolvePromise, WATCHER_READY_POLL_MS);
+        timer.unref();
+      });
     }
     if (!this.#isCurrent(managed)) return;
     // Starting the filesystem watcher first and reconciling after its initial
@@ -336,21 +344,47 @@ export class WatcherManager {
     if (request.signal.aborted) throw request.signal.reason;
     try {
       const safePath = await resolveExistingInsideRoot(request.root, request.relativePath);
-      const information = await stat(safePath);
-      if (!information.isFile() || information.size > this.#config.maxFileBytes) return null;
-      const content = await readFile(safePath, { signal: request.signal });
-      const verifiedInformation = await stat(safePath);
-      if (!verifiedInformation.isFile() || verifiedInformation.size !== content.byteLength) {
-        throw new Error('Watched file changed while its fingerprint was being verified.');
+      const flags = process.platform === 'win32' ? constants.O_RDONLY : constants.O_RDONLY | constants.O_NOFOLLOW;
+      const handle = await open(safePath, flags);
+      try {
+        const info = await handle.stat();
+        const canonicalPath = await realpath(safePath);
+        assertInsideRoot(request.root, canonicalPath);
+        const pathInfo = await stat(canonicalPath);
+        if (!sameFileIdentity(info, pathInfo)) {
+          throw new Error('Watched file identity changed while verifying fingerprint.');
+        }
+        if (!info.isFile() || info.size > this.#config.maxFileBytes) return null;
+        const maxBytes = this.#config.maxFileBytes;
+        const buffers: Buffer[] = [];
+        let total = 0;
+        while (total <= maxBytes) {
+          if (request.signal.aborted) throw request.signal.reason;
+          const buffer = Buffer.allocUnsafe(Math.min(64 * 1024, maxBytes - total + 1));
+          const { bytesRead } = await handle.read(buffer, 0, buffer.length, null);
+          if (bytesRead === 0) break;
+          total += bytesRead;
+          if (total > maxBytes) return null;
+          buffers.push(buffer.subarray(0, bytesRead));
+        }
+        const finalCanonicalPath = await realpath(safePath);
+        assertInsideRoot(request.root, finalCanonicalPath);
+        const verifiedInformation = await stat(finalCanonicalPath);
+        if (!sameFileIdentity(info, verifiedInformation) || verifiedInformation.size !== total) {
+          throw new Error('Watched file changed while its fingerprint was being verified.');
+        }
+        const content = Buffer.concat(buffers, total);
+        return {
+          hash: sha256(content),
+          size: verifiedInformation.size,
+          modifiedAtMs: verifiedInformation.mtimeMs
+        };
+      } finally {
+        await handle.close();
       }
-      return {
-        hash: sha256(content),
-        size: verifiedInformation.size,
-        modifiedAtMs: verifiedInformation.mtimeMs
-      };
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT' || code === 'ENOTDIR') return null;
+      if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'ELOOP') return null;
       throw error;
     }
   }

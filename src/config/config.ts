@@ -13,6 +13,15 @@ import {
 import type { RerankMode } from '../types.js';
 import { normalizeSecureProviderBaseUrl } from '../security/provider-url.js';
 
+const nonEmptyOptionalString = z
+  .string()
+  .optional()
+  .transform(value => {
+    if (value === undefined) return undefined;
+    const trimmed = value.trim();
+    return trimmed.length === 0 ? undefined : trimmed;
+  });
+
 const booleanString = z
   .string()
   .optional()
@@ -59,8 +68,8 @@ export interface AppConfig {
 }
 
 const environmentSchema = z.object({
-  CODE_SEARCH_DATA_DIR: z.string().optional(),
-  CODE_SEARCH_MODEL_CACHE_DIR: z.string().optional(),
+  CODE_SEARCH_DATA_DIR: nonEmptyOptionalString,
+  CODE_SEARCH_MODEL_CACHE_DIR: nonEmptyOptionalString,
   CODE_SEARCH_MAX_FILE_BYTES: integerString(DEFAULT_MAX_FILE_BYTES),
   CODE_SEARCH_MAX_FILES: integerString(DEFAULT_MAX_FILES),
   CODE_SEARCH_MAX_TOTAL_SOURCE_BYTES: integerString(DEFAULT_MAX_TOTAL_SOURCE_BYTES),
@@ -70,9 +79,11 @@ const environmentSchema = z.object({
   CODE_SEARCH_LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   CODE_SEARCH_REMOTE_SOURCE_TRANSMISSION: z.enum(['allow', 'deny']).default('deny'),
   CODE_SEARCH_WATCHER_ENABLED: booleanString.default(true),
-  OPENROUTER_API_KEY: z.string().optional(),
-  openrouter_api_key: z.string().optional(),
-  OPENROUTER_BASE_URL: z.string().url().default('https://openrouter.ai/api/v1'),
+  OPENROUTER_API_KEY: nonEmptyOptionalString,
+  openrouter_api_key: nonEmptyOptionalString,
+  OPENROUTER_BASE_URL: nonEmptyOptionalString
+    .transform(value => value ?? 'https://openrouter.ai/api/v1')
+    .pipe(z.string().url()),
   OPENROUTER_EMBEDDING_MODEL: z.string().default('nvidia/nemotron-3-embed-1b:free'),
   OPENROUTER_ALLOW_PAID_FALLBACK: booleanString.default(false),
   OPENROUTER_RERANK_ENABLED: z.enum(['auto', 'off', 'on']).default('auto'),

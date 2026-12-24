@@ -13,9 +13,12 @@ const SECRET_PATTERNS: ReadonlyArray<{ name: string; expression: RegExp }> = [
   { name: 'npm-token', expression: /\bnpm_[A-Za-z0-9]{20,}\b/gu },
   { name: 'slack-token', expression: /\bxox[baprs]-[A-Za-z0-9-]{16,}\b/gu },
   { name: 'google-api-key', expression: /\bAIza[0-9A-Za-z_-]{24,}\b/gu },
-  { name: 'private-key', expression: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/giu },
+  {
+    name: 'private-key',
+    expression: /-----BEGIN (?:(?:RSA|DSA|EC|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----|-----BEGIN PGP (?:PRIVATE) KEY BLOCK-----/giu
+  },
   { name: 'aws-access-key', expression: /\bAKIA[0-9A-Z]{16}\b/gu },
-  { name: 'github-token', expression: /\b(?:ghp|github_pat)_[A-Za-z0-9_]{20,}\b/gu },
+  { name: 'github-token', expression: /\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}\b/gu },
   { name: 'jwt', expression: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/gu },
   {
     name: 'authorization-header',
@@ -23,7 +26,7 @@ const SECRET_PATTERNS: ReadonlyArray<{ name: string; expression: RegExp }> = [
   },
   {
     name: 'credential-url',
-    expression: /\b(?:https?|ssh):\/\/[^\s/:@]+:[^\s/@]+@/giu
+    expression: /\b[a-z][a-z0-9+.-]{1,15}:\/\/[^\s/:@]+:[^\s/@]+@/giu
   },
   {
     name: 'connection-string-password',
@@ -69,7 +72,10 @@ export function redactSecrets(
     return '<redacted:control-character>';
   }).join('');
   if (containedControlCharacters) findings.add('control-character');
-  for (const secret of [...new Set(knownSecretValues)].filter(value => value.length >= 8)) {
+  const sortedSecrets = [...new Set(knownSecretValues)]
+    .filter(value => value.length >= 8)
+    .sort((left, right) => right.length - left.length);
+  for (const secret of sortedSecrets) {
     if (!text.includes(secret)) continue;
     text = text.replaceAll(secret, '<redacted:configured-secret>');
     findings.add('configured-secret');

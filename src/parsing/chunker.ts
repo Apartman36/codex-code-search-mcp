@@ -82,7 +82,12 @@ const languageCache = new Map<string, Promise<Language>>();
 
 async function initializeParser(): Promise<void> {
   initialized ??= Parser.init({ locateFile: () => RUNTIME_WASM });
-  await initialized;
+  try {
+    await initialized;
+  } catch (error) {
+    initialized = null;
+    throw error;
+  }
 }
 
 async function loadLanguage(language: string): Promise<Language> {
@@ -93,7 +98,12 @@ async function loadLanguage(language: string): Promise<Language> {
     promise = Language.load(join(GRAMMAR_ROOT, grammar));
     languageCache.set(language, promise);
   }
-  return promise;
+  try {
+    return await promise;
+  } catch (error) {
+    languageCache.delete(language);
+    throw error;
+  }
 }
 
 function nodeLines(node: SyntaxNode, lines: string[]): { startLine: number; endLine: number; content: string } {
@@ -215,16 +225,29 @@ async function treeSitterChunks(file: ScannedFile): Promise<RawChunk[]> {
 function markdownChunks(file: ScannedFile): RawChunk[] {
   const lines = file.content.split(/\r?\n/u);
   const starts: Array<{ line: number; heading: string; level: number }> = [];
-  let fence = '';
+  let fenceChar = '';
+  let fenceLength = 0;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? '';
-    const fenceMatch = /^\s*(```+|~~~+)/u.exec(line);
+    const fenceMatch = /^\s*(`{3,}|~{3,})(.*)$/u.exec(line);
     if (fenceMatch !== null) {
-      const marker = fenceMatch[1]?.[0] ?? '';
-      fence = fence === '' ? marker : fence === marker ? '' : fence;
+      const sequence = fenceMatch[1] ?? '';
+      const marker = sequence[0] ?? '';
+      const trailing = (fenceMatch[2] ?? '').trim();
+      if (fenceChar === '') {
+        if (!(marker === '`' && trailing.includes('`'))) {
+          fenceChar = marker;
+          fenceLength = sequence.length;
+        }
+        continue;
+      }
+      if (marker === fenceChar && sequence.length >= fenceLength && trailing === '') {
+        fenceChar = '';
+        fenceLength = 0;
+      }
       continue;
     }
-    if (fence !== '') continue;
+    if (fenceChar !== '') continue;
     const heading = /^(#{1,6})\s+(.+?)\s*#*\s*$/u.exec(line);
     if (heading !== null) {
       starts.push({ line: index + 1, heading: heading[2] ?? 'section', level: heading[1]?.length ?? 1 });

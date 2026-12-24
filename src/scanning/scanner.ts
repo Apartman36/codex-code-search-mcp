@@ -1,6 +1,6 @@
 import { constants, type Stats } from 'node:fs';
 import { lstat, open, readFile, readdir, realpath, stat } from 'node:fs/promises';
-import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import createIgnore, { type Ignore } from 'ignore';
 import { minimatch } from 'minimatch';
 import { DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_SOURCE_BYTES } from '../constants.js';
@@ -38,7 +38,7 @@ const HARD_EXCLUDED_NAMES = [
   /^id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?$/iu
 ];
 
-const HARD_EXCLUDED_EXTENSIONS = new Set(['.key', '.map', '.min.js', '.p12', '.pem', '.pfx']);
+const HARD_EXCLUDED_EXTENSIONS = new Set(['.key', '.map', '.p12', '.pem', '.pfx']);
 
 interface IgnoreScope {
   base: string;
@@ -161,13 +161,16 @@ function looksBinary(buffer: Buffer): boolean {
 function looksMinified(content: string): boolean {
   const lines = content.split(/\r?\n/u);
   if (lines.length === 0) return false;
-  const maximum = Math.max(...lines.map(line => line.length));
+  let maximum = 0;
+  for (const line of lines) {
+    if (line.length > maximum) maximum = line.length;
+  }
   return maximum > 20_000 || (lines.length <= 4 && content.length / lines.length > 1_500);
 }
 
 function isInsideOrEqual(root: string, candidate: string): boolean {
   const fromRoot = relative(resolve(root), resolve(candidate));
-  return fromRoot === '' || (!fromRoot.startsWith('..') && !isAbsolute(fromRoot));
+  return fromRoot === '' || (!fromRoot.startsWith(`..${sep}`) && fromRoot !== '..' && !isAbsolute(fromRoot));
 }
 
 function sameFileIdentity(left: Stats, right: Stats): boolean {
@@ -213,7 +216,10 @@ async function readTextFile(
       throw new CodeSearchError('FILE_IDENTITY_CHANGED', 'File identity changed while scanner read it.');
     }
     const content = bytes.toString('utf8');
-    const replacements = [...content].filter(character => character === '\uFFFD').length;
+    let replacements = 0;
+    for (let index = 0; index < content.length; index += 1) {
+      if (content.charCodeAt(index) === 0xfffd) replacements += 1;
+    }
     return {
       content: replacements > Math.max(3, content.length * 0.01) ? null : content,
       tooLarge: false

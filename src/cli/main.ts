@@ -55,7 +55,10 @@ interface UpdateOptions extends RemoteOptions {
 let application: Promise<ApplicationServices> | undefined;
 
 function app(): Promise<ApplicationServices> {
-  application ??= createApplication();
+  application ??= createApplication().catch((error: unknown) => {
+    application = undefined;
+    throw error;
+  });
   return application;
 }
 

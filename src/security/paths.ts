@@ -13,9 +13,11 @@ export function relativePathKey(input: string): string {
   return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized;
 }
 
+const WINDOWS_UNC_OR_DEVICE_PATH = /^(?:\\\\|\/\/|\\\\[?.]\\)/u;
+
 export async function canonicalDirectory(input: string, signal?: AbortSignal): Promise<string> {
   signal?.throwIfAborted();
-  if (process.platform === 'win32' && /^(?:\\\\|\/\/|\\\\[?.]\\)/u.test(input.trim())) {
+  if (process.platform === 'win32' && WINDOWS_UNC_OR_DEVICE_PATH.test(input.trim())) {
     throw new CodeSearchError(
       'NETWORK_PATH_REFUSED',
       'UNC and Windows device paths are refused; index a local drive path instead.'
@@ -29,6 +31,12 @@ export async function canonicalDirectory(input: string, signal?: AbortSignal): P
   }
   const canonical = await realpath(absolute);
   signal?.throwIfAborted();
+  if (process.platform === 'win32' && WINDOWS_UNC_OR_DEVICE_PATH.test(canonical)) {
+    throw new CodeSearchError(
+      'NETWORK_PATH_REFUSED',
+      'UNC and Windows device paths are refused; index a local drive path instead.'
+    );
+  }
   return canonical;
 }
 

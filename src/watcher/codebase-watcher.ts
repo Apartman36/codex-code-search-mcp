@@ -75,12 +75,21 @@ function normalizedRelative(root: string, input: string): string | null {
   return normalized;
 }
 
+const HARD_IGNORED_SECRET_FILES = [
+  /^\.env(?:\..+)?$/iu,
+  /^\.netrc$/iu,
+  /^\.npmrc$/iu,
+  /^\.pypirc$/iu,
+  /^credentials(?:\..+)?$/iu,
+  /^id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?$/iu
+];
+
 function defaultIgnored(relativePath: string, directory: boolean | undefined): boolean {
   if (relativePath.length === 0) return false;
   const segments = relativePath.split('/');
   if (segments.some(segment => HARD_IGNORED_DIRECTORIES.has(segment.toLocaleLowerCase('en-US')))) return true;
   const name = segments.at(-1)?.toLocaleLowerCase('en-US') ?? '';
-  if (/^\.env(?:\..+)?$/iu.test(name)) return true;
+  if (directory !== true && HARD_IGNORED_SECRET_FILES.some(pattern => pattern.test(name))) return true;
   if (directory === false && /\.(?:key|pem|p12|pfx)$/iu.test(name)) return true;
   return false;
 }

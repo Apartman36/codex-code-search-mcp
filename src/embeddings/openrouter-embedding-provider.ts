@@ -179,7 +179,7 @@ export class OpenRouterEmbeddingProvider implements EmbeddingProvider {
           headers: {
             Authorization: `Bearer ${this.#apiKey}`,
             'Content-Type': 'application/json',
-            'HTTP-Referer': 'https://github.com/codex-code-search-mcp',
+            'HTTP-Referer': 'https://github.com/Apartman36/codex-code-search-mcp',
             'X-Title': 'codex-code-search-mcp'
           },
           body: JSON.stringify({
@@ -195,6 +195,7 @@ export class OpenRouterEmbeddingProvider implements EmbeddingProvider {
           signal: requestSignal
         });
         if (!response.ok) {
+          await response.body?.cancel().catch(() => undefined);
           throw new HttpStatusError(
             response.status,
             `OpenRouter ${safeErrorMessage(response.status)} (${response.status}).`,

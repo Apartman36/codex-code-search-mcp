@@ -9,6 +9,15 @@ export interface Logger {
   warn(message: string, fields?: Record<string, unknown>): void;
 }
 
+function safeSerialize(value: unknown): string {
+  try {
+    const serialized: unknown = JSON.stringify(value);
+    return typeof serialized === 'string' ? serialized : String(serialized);
+  } catch {
+    return String(value);
+  }
+}
+
 function safeFields(fields: Record<string, unknown> | undefined): Record<string, unknown> {
   if (fields === undefined) return {};
   return Object.fromEntries(
@@ -18,8 +27,7 @@ function safeFields(fields: Record<string, unknown> | undefined): Record<string,
       }
       if (typeof value === 'string') return [key, sanitizeLogText(value)];
       if (typeof value === 'number' || typeof value === 'boolean' || value === null) return [key, value];
-      const serialized: unknown = JSON.stringify(value);
-      return [key, sanitizeLogText(typeof serialized === 'string' ? serialized : String(serialized))];
+      return [key, sanitizeLogText(safeSerialize(value))];
     })
   );
 }
@@ -29,10 +37,10 @@ export function createLogger(minimum: LogLevel = 'info'): Logger {
   const write = (level: LogLevel, message: string, fields?: Record<string, unknown>): void => {
     if (priorities[level] < priorities[minimum]) return;
     const entry = {
+      ...safeFields(fields),
       time: new Date().toISOString(),
       level,
-      message: sanitizeLogText(message),
-      ...safeFields(fields)
+      message: sanitizeLogText(message)
     };
     process.stderr.write(`${JSON.stringify(entry)}\n`);
   };

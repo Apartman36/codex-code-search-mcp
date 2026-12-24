@@ -137,6 +137,7 @@ export class MiniLmEmbeddingProvider implements EmbeddingProvider {
       return await sharedPipeline;
     } catch (error) {
       sharedPipeline = null;
+      activeModelRoot = null;
       throw error;
     }
   }
@@ -144,7 +145,13 @@ export class MiniLmEmbeddingProvider implements EmbeddingProvider {
   async #embed(texts: readonly string[], options: EmbeddingRequestOptions): Promise<number[][]> {
     if (texts.length === 0) return [];
     this.#pipeline ??= this.#load();
-    const extractor = await this.#pipeline;
+    let extractor: FeatureExtractionPipeline;
+    try {
+      extractor = await this.#pipeline;
+    } catch (error) {
+      this.#pipeline = null;
+      throw error;
+    }
     const vectors: number[][] = [];
     for (let offset = 0; offset < texts.length; offset += this.#batchSize) {
       options.signal?.throwIfAborted();

@@ -1,8 +1,9 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig, redactedConfig } from '../../src/config/config.js';
+import { createLogger } from '../../src/logging/logger.js';
 import {
   assertInsideRoot,
   canonicalDirectory,
@@ -13,6 +14,7 @@ import {
   safeCodebaseName
 } from '../../src/security/paths.js';
 import { detectSecretKinds, redactSecrets, sanitizeLogText } from '../../src/security/redaction.js';
+import { writeFileAtomic } from '../../src/utils/atomic-file.js';
 
 const temporaryDirectories: string[] = [];
 
@@ -196,6 +198,27 @@ describe('configuration', () => {
     expect(serialized).not.toContain('apiKey');
     expect(redactedConfig(config)).toMatchObject({ openRouter: { configured: true, allowPaidFallback: false } });
   });
+
+  it('treats blank .env template variables as unset instead of resolving dataDir to cwd', async () => {
+    const root = await temporaryDirectory('code-search-blank-env-');
+    const legacyKey = 'TEST_ONLY_LEGACY_FALLBACK_0123456789';
+    const config = loadConfig({
+      cwd: root,
+      loadDotEnv: false,
+      env: {
+        CODE_SEARCH_DATA_DIR: '',
+        CODE_SEARCH_MODEL_CACHE_DIR: '   ',
+        OPENROUTER_API_KEY: '',
+        openrouter_api_key: legacyKey,
+        OPENROUTER_BASE_URL: ''
+      }
+    });
+
+    expect(config.dataDir).not.toBe(resolve(''));
+    expect(config.modelCacheDir).toBe(resolve(join(config.dataDir, 'models')));
+    expect(config.openRouter.apiKey).toBe(legacyKey);
+    expect(config.openRouter.baseUrl).toBe('https://openrouter.ai/api/v1');
+  });
 });
 
 describe('secret redaction', () => {
@@ -212,6 +235,33 @@ describe('secret redaction', () => {
     expect(detectSecretKinds(input)).toEqual(result.findings);
   });
 
+  it('redacts expanded GitHub token prefixes, database credential URLs, and truncated key headers', () => {
+    const oauthToken = ['gho_', 'B'.repeat(24)].join('');
+    const serverToken = ['ghs_', 'C'.repeat(24)].join('');
+    const dbUrl = ['postgres', '://admin:supersecret@db.internal:5432/app'].join('');
+    const redisUrl = ['rediss', '://default:cachepass@cache.internal:6379'].join('');
+    const encryptedHeader = '-----BEGIN ' + 'ENCRYPTED PRIVATE KEY-----';
+    const pgpHeader = '-----BEGIN ' + 'PGP PRIVATE KEY BLOCK-----';
+    const result = redactSecrets([oauthToken, serverToken, dbUrl, redisUrl, encryptedHeader, pgpHeader].join('\n'));
+
+    expect(result.text).not.toContain(oauthToken);
+    expect(result.text).not.toContain(serverToken);
+    expect(result.text).not.toContain('supersecret');
+    expect(result.text).not.toContain('cachepass');
+    expect(result.text).not.toContain(encryptedHeader);
+    expect(result.text).not.toContain(pgpHeader);
+    expect(result.findings).toEqual(['credential-url', 'github-token', 'private-key']);
+  });
+
+  it('redacts longer overlapping configured secrets before shorter substrings', () => {
+    const shortSecret = 'shared-secret-value';
+    const longSecret = `${shortSecret}-extended-tail`;
+    const result = redactSecrets(`value=${longSecret}`, [shortSecret, longSecret]);
+
+    expect(result.text).toBe('value=<redacted:configured-secret>');
+    expect(result.text).not.toContain('extended-tail');
+  });
+
   it('sanitizes log-forging newlines, redacts first, and enforces a bound', () => {
     const openRouterLike = `sk-or-v1-${'Z'.repeat(24)}`;
     const result = sanitizeLogText(`first\r\nsecond ${openRouterLike} trailing`, 45);
@@ -220,6 +270,47 @@ describe('secret redaction', () => {
     expect(result).not.toContain(openRouterLike);
     expect(result.length).toBeLessThanOrEqual(46);
     expect(result.endsWith('…')).toBe(true);
+  });
+});
+
+describe('logger and atomic file safety', () => {
+  it('handles circular or BigInt log fields without throwing and protects envelope metadata', () => {
+    const writes: string[] = [];
+    const spy = vi.spyOn(process.stderr, 'write').mockImplementation(chunk => {
+      writes.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
+      return true;
+    });
+    try {
+      const logger = createLogger('info');
+      const cyclic: Record<string, unknown> = { label: 'loop' };
+      cyclic.self = cyclic;
+      logger.info('structured log check', {
+        cyclic,
+        count: 42n,
+        apiKey: 'never-show-this',
+        level: 'forged',
+        message: 'forged'
+      });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(writes).toHaveLength(1);
+    const parsed = JSON.parse(writes[0] ?? '{}') as Record<string, unknown>;
+    expect(parsed.level).toBe('info');
+    expect(parsed.message).toBe('structured log check');
+    expect(parsed.apiKey).toBe('<redacted-field>');
+    expect(parsed.count).toBe('42');
+  });
+
+  it('removes temporary files when atomic rename fails', async () => {
+    const root = await temporaryDirectory('code-search-atomic-');
+    const blockingDirectory = join(root, 'target-is-dir');
+    await mkdir(blockingDirectory, { recursive: true });
+    await writeFile(join(blockingDirectory, 'keep.txt'), 'occupied', 'utf8');
+
+    await expect(writeFileAtomic(blockingDirectory, 'new-content')).rejects.toThrow();
+    const entries = await readdir(root);
+    expect(entries).toEqual(['target-is-dir']);
   });
 });
 

@@ -125,6 +125,7 @@ async function runGit(
   args: readonly string[],
   options: { input?: Buffer; maxOutputBytes: number }
 ): Promise<GitOutput> {
+  const hasInput = options.input !== undefined && options.input.byteLength > 0;
   const input = options.input ?? Buffer.alloc(0);
   if (input.byteLength > MAX_GIT_INPUT_BYTES) failClosed();
   const executable = await trustedGitExecutable(root);
@@ -152,7 +153,7 @@ async function runGit(
         env: restrictedGitEnvironment(),
         shell: false,
         windowsHide: true,
-        stdio: [input !== undefined ? 'pipe' : 'ignore', 'pipe', 'pipe']
+        stdio: [hasInput ? 'pipe' : 'ignore', 'pipe', 'pipe']
       }
     );
     const stop = (): void => {
@@ -170,7 +171,7 @@ async function runGit(
     };
     child.stdout?.on('data', (chunk: Buffer) => account(chunk, true));
     child.stderr?.on('data', (chunk: Buffer) => account(chunk, false));
-    if (input !== undefined && child.stdin) {
+    if (hasInput && child.stdin) {
       child.stdin.on('error', () => {
         inputFailed = true;
         stop();

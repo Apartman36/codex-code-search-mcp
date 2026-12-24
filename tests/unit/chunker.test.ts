@@ -178,6 +178,28 @@ describe('Markdown and JSON chunking', () => {
     expect(chunks.some(chunk => chunk.symbol === 'Not a real heading')).toBe(false);
   });
 
+  it('ignores nested shorter code fences inside longer Markdown fences', async () => {
+    const file = makeScannedFile(
+      'docs/nested.md',
+      'markdown',
+      [
+        '# Outer Section',
+        '````md',
+        '```ts',
+        '# Heading Inside Nested Fence',
+        '```',
+        '# Still Inside Outer Fence',
+        '````',
+        '## Real Subsection',
+        'Body text.',
+        ''
+      ].join('\n')
+    );
+    const chunks = await chunkFile(file, 'sample');
+
+    expect(chunks.map(chunk => chunk.symbol)).toEqual(['Outer Section', 'Real Subsection']);
+  });
+
   it('creates one structural chunk per top-level JSON property', async () => {
     const file = makeScannedFile(
       'config/policy.json',

@@ -28,7 +28,7 @@ export function isTransientError(error: unknown): boolean {
 }
 
 export function retryAfterMs(value: string | null, now = Date.now()): number | null {
-  if (value === null) return null;
+  if (value === null || value.trim() === '') return null;
   const seconds = Number(value);
   if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000);
   const date = Date.parse(value);
@@ -37,15 +37,21 @@ export function retryAfterMs(value: string | null, now = Date.now()): number | n
 
 async function abortableSleep(delayMs: number, signal?: AbortSignal): Promise<void> {
   if (delayMs <= 0) return;
+  if (signal?.aborted === true) {
+    const reason: unknown = signal.reason;
+    throw reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError');
+  }
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, delayMs);
-    const onAbort = (): void => {
+    function onAbort(): void {
       clearTimeout(timer);
       const reason: unknown = signal?.reason;
       reject(reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError'));
-    };
-    if (signal?.aborted === true) onAbort();
-    else signal?.addEventListener('abort', onAbort, { once: true });
+    }
+    const timer: NodeJS.Timeout = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, delayMs);
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 
