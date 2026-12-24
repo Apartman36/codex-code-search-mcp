@@ -37,19 +37,21 @@ export function retryAfterMs(value: string | null, now = Date.now()): number | n
 
 async function abortableSleep(delayMs: number, signal?: AbortSignal): Promise<void> {
   if (delayMs <= 0) return;
+  if (signal?.aborted === true) {
+    const reason: unknown = signal.reason;
+    throw reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError');
+  }
   await new Promise<void>((resolve, reject) => {
-    let timer: NodeJS.Timeout | undefined;
-    const onAbort = (): void => {
-      if (timer !== undefined) clearTimeout(timer);
+    function onAbort(): void {
+      clearTimeout(timer);
       const reason: unknown = signal?.reason;
       reject(reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError'));
-    };
-    timer = setTimeout(() => {
+    }
+    const timer: NodeJS.Timeout = setTimeout(() => {
       signal?.removeEventListener('abort', onAbort);
       resolve();
     }, delayMs);
-    if (signal?.aborted === true) onAbort();
-    else signal?.addEventListener('abort', onAbort, { once: true });
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 
