@@ -1,6 +1,6 @@
 {
   "name": "codex-code-search-mcp",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Local-first hybrid codebase search MCP server (embedded LanceDB BM25 + vectors, WASM Tree-sitter, CPU MiniLM, RRF, Git history, zero Docker)",
   "type": "module",
   "license": "MIT",
@@ -49,14 +49,14 @@
     "@huggingface/transformers": "4.2.0",
     "@lancedb/lancedb": "0.37.1",
     "@modelcontextprotocol/core": "2.6.0",
-    "@modelcontextprotocol/server": "2.0.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@vscode/tree-sitter-wasm": "0.3.1",
     "apache-arrow": "18.1.0",
     "chokidar": "6.0.1",
     "commander": "15.0.0",
     "dotenv": "17.4.2",
     "ignore": "7.0.6",
-    "minimatch": "10.2.6",
+    "minimatch": "11.0.22",
     "p-limit": "7.3.1",
     "proper-lockfile": "4.1.2",
     "web-tree-sitter": "0.26.12",
@@ -64,26 +64,34 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@modelcontextprotocol/client": "2.0.0",
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/node": "22.20.1",
     "@types/proper-lockfile": "4.1.4",
-    "@vitest/coverage-v8": "4.1.10",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.8.1",
     "tsx": "4.23.12",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
-    "vitest": "4.1.10"
+    "vitest": "5.1.2"
   },
   "overrides": {
-    "adm-zip": "0.6.0",
-    "sharp": "0.35.3"
+    "adm-zip": "0.6.1",
+    "brace-expansion": "5.1.6",
+    "cross-spawn": "7.1.2",
+    "launch-editor": "2.14.2",
+    "protobufjs": "7.6.6",
+    "semver": "7.8.6",
+    "sharp": "0.35.6",
+    "source-map-js": "1.3.0",
+    "tar": "8.2.0",
+    "minimatch": "11.0.22"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
     "onnxruntime-node@1.19.2": true,
     "onnxruntime-node@1.24.3": true,
-    "protobufjs@7.6.5": true,
-    "sharp@0.35.3": true
+    "protobufjs@7.6.6": true,
+    "sharp@0.35.6": true
   },
   "homepage": "https://github.com/Apartman36/codex-code-search-mcp",
   "repository": {
@@ -101,5 +109,6 @@
     "codex",
     "claude-code",
     "cursor"
-  ]
+  ],
+  "mcpName": "io.github.Apartman36/codex-code-search-mcp"
 }
