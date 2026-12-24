@@ -21,11 +21,11 @@ jobs:
         uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # ClusterFuzzLite v1 config_utils only accepts address/memory/undefined/coverage
-          # sanitizers while OSS-Fuzz compile rejects SANITIZER=address for javascript.
-          # Using jvm here selects Jazzer mode (skipping C/C++ sanitizer compilation)
-          # while building with our base-builder-javascript Dockerfile and Jazzer.js.
-          language: jvm
+          # ClusterFuzzLite v1 config_utils restricts sanitizer to address/memory/undefined/coverage
+          # while OSS-Fuzz base-builder/compile rejects SANITIZER=address when FUZZING_LANGUAGE=javascript.
+          # Using c++ in build_fuzzers invokes .clusterfuzzlite/build.sh cleanly inside our
+          # base-builder-javascript container, producing the Jazzer.js libFuzzer wrapper in $OUT.
+          language: c++
           sanitizer: address
           bad-build-check: false
           keep-unaffected-fuzz-targets: true
